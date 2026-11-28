@@ -59,5 +59,7 @@
   "message.explainstone.import.dialog_failed": "File dialog unavailable; put .ogg files into %s and click import again.",
   "message.explainstone.audio.unavailable": "No audio device available; speakers will be silent.",
   "message.explainstone.broadcast.no_permission": "Only operators can start broadcasting",
-  "message.explainstone.audio.too_big": "This track is too large after decoding and was skipped"
+  "message.explainstone.audio.too_big": "This track is too large after decoding and was skipped",
+  "block.explainstone.advanced_broadcast_transmitter": "Advanced Broadcast Transmitter",
+  "screen.explainstone.title.advanced_transmitter": "Advanced Broadcast Transmitter"
 }

@@ -265,7 +265,8 @@ public class SpeakerScreen extends Screen {
         if (this.isTransmitter()) {
             int value = be == null ? 512 : be.getTransmitRange();
             this.rangeSlider = this.addRenderableWidget(new IntSlider(this.left, this.sliderY, this.panelW, BTN_H,
-                    Component.translatable("screen.explainstone.slider.range").getString(), 32, 512, value, v -> this.queueRange(v, true)));
+                    Component.translatable("screen.explainstone.slider.range").getString(), 32,
+                    maxTransmitRange(), value, v -> this.queueRange(v, true)));
         } else {
             int distance = be == null ? 40 : be.getAudibleRange();
             int volume = be == null ? 100 : be.getVolume();
@@ -276,6 +277,16 @@ public class SpeakerScreen extends Screen {
         }
 
         this.refreshLabels();
+    }
+
+    /** 高级发信器滑块上限 1024，普通 512。 */
+    private int maxTransmitRange() {
+        Minecraft client = Minecraft.getInstance();
+        if (client.level != null && client.level.getBlockState(this.pos).getBlock()
+                instanceof com.ginka.explainstone.AdvancedBroadcastTransmitterBlock) {
+            return com.ginka.explainstone.AdvancedBroadcastTransmitterBlock.MAX_RANGE;
+        }
+        return 512;
     }
 
     private void queueRange(int value, boolean transmit) {

@@ -36,6 +36,7 @@ public final class ModBlocks {
     public static Block andesiteSpeakerBlock;
     public static Block songmelynBlock;
     public static Block broadcastTransmitter;
+    public static Block advancedBroadcastTransmitter;
     public static BlockEntityType<SpeakerBlockEntity> speakerBlockEntity;
 
     private ModBlocks() {

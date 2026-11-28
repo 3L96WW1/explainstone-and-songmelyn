@@ -60,7 +60,7 @@ public final class BroadcastRegistry {
                 && be.getSelectedTrack() != null;
 
         Map<BlockPos, Entry> map = ACTIVE.computeIfAbsent(level.dimension(), k -> new HashMap<>());
-        int range = Math.max(32, Math.min(512, be.getTransmitRange()));
+        int range = Math.max(32, Math.min(be.maxTransmitRange(), be.getTransmitRange()));
         Entry old = map.get(pos.immutable());
         long session = old != null && old.channel() == be.getChannel()
                 && old.index() == be.getSelected() && old.tracks().equals(be.getTracks())
