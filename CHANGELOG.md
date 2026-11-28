@@ -1,5 +1,15 @@
 # Changelog
 
+## 未发布 — 修复
+
+### 独立服务端
+- NeoForge 的 S2C 数据包（`speaker_audio` / `speaker_audio_chunk` / `speaker_import_reply` / `speaker_broadcast` 等）改为在两端公共网络类注册；
+  之前只在 `Dist.CLIENT` 类里注册，独立服务端没有这些通道，握手时报"服务端缺少 explainstone:speaker_audio"并拒绝连接。
+
+### 播放循环
+- 流式音频读到 EOF 时标记结束，客户端按播放模式（顺序/单曲/随机）自动续播，不再"播完就得再点一次"。
+- 服务端新增 `BroadcastRegistry.tick()`：广播曲目播完后按模式推进并重新推送，收信端不会停在第一首。
+
 ## 1.1.0-beta+1.21 — Minecraft 1.21–1.21.1 / 多加载器与音频重构
 
 ### 重构
