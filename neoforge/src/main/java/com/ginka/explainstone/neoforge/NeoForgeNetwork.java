@@ -53,6 +53,36 @@ public final class NeoForgeNetwork implements Network {
                 (payload, context) -> context.enqueueWork(() ->
                         TrumpetNetworking.handleAction((ServerPlayer) context.player(),
                                 new TrumpetPayloads.Action(payload.slot(), 2, payload.index()))));
+        // S2C 包必须在两端都注册，否则独立服务端会因通道缺失拒绝连接。
+        // 处理器只在客户端执行，客户端类引用只在执行时解析，不会在服务端加载。喵
+        registrar.playToClient(SpeakerPayloads.AudioMeta.ID, SpeakerPayloads.AudioMeta.CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                        com.ginka.explainstone.client.audio.SpeakerAudioCache.onAudioMeta(payload);
+                }));
+        registrar.playToClient(SpeakerPayloads.AudioChunk.ID, SpeakerPayloads.AudioChunk.CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                        com.ginka.explainstone.client.audio.SpeakerAudioCache.onAudioChunk(payload);
+                }));
+        registrar.playToClient(SpeakerPayloads.ImportReply.ID, SpeakerPayloads.ImportReply.CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                        com.ginka.explainstone.client.audio.SpeakerAudioCache.onImportReply(payload);
+                }));
+        registrar.playToClient(SpeakerPayloads.Broadcast.ID, SpeakerPayloads.Broadcast.CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                        com.ginka.explainstone.client.audio.SpeakerAudioCache.onBroadcast(payload);
+                }));
+        registrar.playToClient(TrumpetPayloads.StateSync.ID, TrumpetPayloads.StateSync.CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                        com.ginka.explainstone.client.TrumpetPanel.onStateSync(payload);
+                }));
+        registrar.playToClient(VoicePayloads.Frame.ID, VoicePayloads.Frame.CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                        com.ginka.explainstone.voice.VoiceManager.onFrame(payload);
+                }));
+        registrar.playToClient(VoicePayloads.Speaking.ID, VoicePayloads.Speaking.CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                        com.ginka.explainstone.voice.VoiceManager.onSpeaking(payload);
+                }));
         registrar.playToServer(VoicePayloads.Chunk.ID, VoicePayloads.Chunk.CODEC,
                 (payload, context) -> context.enqueueWork(() ->
                         VoiceNetworking.onChunk((ServerPlayer) context.player(), payload)));

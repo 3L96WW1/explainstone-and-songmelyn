@@ -158,6 +158,52 @@ public final class BroadcastRegistry {
         SENT.remove(player.getUUID());
     }
 
+    /** 服务端每 tick 推进广播：当前曲目播完就按播放模式换下一首。喵 */
+    public static void tick(net.minecraft.server.MinecraftServer server) {
+        for (Map.Entry<ResourceKey<Level>, Map<BlockPos, Entry>> dimension : ACTIVE.entrySet()) {
+            ServerLevel level = server.getLevel(dimension.getKey());
+            if (level == null) {
+                continue;
+            }
+            Map<BlockPos, Entry> map = dimension.getValue();
+            for (Map.Entry<BlockPos, Entry> entrySet : new java.util.ArrayList<>(map.entrySet())) {
+                BlockPos pos = entrySet.getKey();
+                Entry entry = entrySet.getValue();
+                Track current = entry.current();
+                if (current == null || entry.tracks().isEmpty()) {
+                    continue;
+                }
+                int seconds = current.isFile() ? ServerAudioStore.seconds(current.sha1()) : 0;
+                if (seconds <= 0 || entry.elapsedSeconds(level) < seconds) {
+                    continue;
+                }
+                PlayMode mode = PlayMode.values()[Math.floorMod(entry.mode(), PlayMode.values().length)];
+                int next = switch (mode) {
+                    case REPEAT_ONE -> entry.index();
+                    case SHUFFLE -> {
+                        if (entry.tracks().size() <= 1) {
+                            yield 0;
+                        }
+                        int candidate = level.getRandom().nextInt(entry.tracks().size() - 1);
+                        yield candidate >= entry.index() ? candidate + 1 : candidate;
+                    }
+                    case SEQUENCE -> (entry.index() + 1) % entry.tracks().size();
+                };
+                Entry updated = new Entry(entry.channel(), entry.tracks(), entry.tracksHash(), next,
+                        entry.mode(), entry.range(), entry.session(), level.getGameTime());
+                map.put(pos, updated);
+                if (level.getBlockEntity(pos) instanceof SpeakerBlockEntity be) {
+                    be.setSelected(next);
+                }
+                for (ServerPlayer player : level.players()) {
+                    if (player.blockPosition().closerThan(pos, entry.range())) {
+                        send(player, updated.channel(), updated, level);
+                    }
+                }
+            }
+        }
+    }
+
     private static void send(ServerPlayer player, int channel, Entry entry, ServerLevel level) {
         if (entry == null) {
             Explainstone.network().sendToPlayer(player,

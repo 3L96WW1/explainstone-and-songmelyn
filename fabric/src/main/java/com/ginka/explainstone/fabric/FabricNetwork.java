@@ -97,6 +97,7 @@ public final class FabricNetwork implements Network {
         // 几百个包压在同 tick 里会拖慢主线程，也顶不住网络层积压
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             SpeakerNetworking.tick(server);
+            BroadcastRegistry.tick(server);
             VoiceNetworking.tick(server);
         });
         ServerLifecycleEvents.SERVER_STARTED.register(server -> ServerAudioStore.migrateLegacy(server));

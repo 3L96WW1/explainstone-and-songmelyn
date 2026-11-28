@@ -36,6 +36,7 @@ public abstract class SpeakerSoundInstance extends AbstractSoundInstance impleme
     private final double startOffsetSeconds;
     private volatile double durationSeconds = -1.0;
     private volatile boolean started;
+    private volatile boolean finished;
     private boolean stopped;
     private int ticks;
 
@@ -83,6 +84,11 @@ public abstract class SpeakerSoundInstance extends AbstractSoundInstance impleme
     @Override
     public final void tick() {
         this.ticks++;
+        // 流读完就算播完：不依赖时长（服务端下发的音频可能还没解析出时长）
+        if (this.finished) {
+            this.stop();
+            return;
+        }
         if (this.durationSeconds > 0.0 && this.ticks > this.durationSeconds * 20.0 + 20.0) {
             this.stop();
         }
@@ -107,7 +113,7 @@ public abstract class SpeakerSoundInstance extends AbstractSoundInstance impleme
                 throw new CompletionException(new IOException("Missing audio: " + this.track.id()));
             }
             try {
-                AudioStream audio = new JOrbisAudioStream(stream);
+                AudioStream audio = new TrackingAudioStream(new JOrbisAudioStream(stream), () -> this.finished = true);
                 this.started = true;
                 if (this.startOffsetSeconds > 0.0 && audio.getFormat().getFrameSize() > 0) {
                     double offset = this.startOffsetSeconds;
@@ -127,6 +133,38 @@ public abstract class SpeakerSoundInstance extends AbstractSoundInstance impleme
                 throw new CompletionException(e);
             }
         }, Util.backgroundExecutor());
+    }
+
+    /** 读到 EOF 时打标记，让 tick() 能准确判断「播完了」 喵 */
+    private static final class TrackingAudioStream implements AudioStream {
+        private final AudioStream delegate;
+        private final Runnable onEnd;
+        private boolean ended;
+
+        private TrackingAudioStream(AudioStream delegate, Runnable onEnd) {
+            this.delegate = delegate;
+            this.onEnd = onEnd;
+        }
+
+        @Override
+        public AudioFormat getFormat() {
+            return this.delegate.getFormat();
+        }
+
+        @Override
+        public ByteBuffer read(int size) throws IOException {
+            ByteBuffer buffer = this.delegate.read(size);
+            if (!this.ended && (buffer == null || !buffer.hasRemaining())) {
+                this.ended = true;
+                this.onEnd.run();
+            }
+            return buffer;
+        }
+
+        @Override
+        public void close() throws IOException {
+            this.delegate.close();
+        }
     }
 
     private static final class SkippingAudioStream implements AudioStream {

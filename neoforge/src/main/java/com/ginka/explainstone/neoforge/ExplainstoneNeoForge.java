@@ -79,6 +79,7 @@ public final class ExplainstoneNeoForge {
         @SubscribeEvent
         public static void onServerTick(ServerTickEvent.Post event) {
             SpeakerNetworking.tick(event.getServer());
+            BroadcastRegistry.tick(event.getServer());
             VoiceNetworking.tick(event.getServer());
         }
 

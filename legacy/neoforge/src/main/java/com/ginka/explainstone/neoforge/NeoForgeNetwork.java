@@ -55,6 +55,24 @@ public final class NeoForgeNetwork implements Network {
         registrar.playToClient(TrumpetPayloads.StateSync.ID, TrumpetPayloads.StateSync.CODEC,
                 (payload, context) -> context.enqueueWork(() ->
                         com.ginka.explainstone.client.TrumpetPanel.onStateSync(payload)));
+        // 这些是 S2C 包，必须在两端都注册（服务端也要知道通道），否则独立服务端握手会失败。
+        // 处理器只在客户端执行，用 FMLEnvironment 判断避免服务端加载客户端类。喵
+        registrar.playToClient(SpeakerPayloads.AudioMeta.ID, SpeakerPayloads.AudioMeta.CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                        com.ginka.explainstone.client.audio.SpeakerAudioCache.onAudioMeta(payload);
+                }));
+        registrar.playToClient(SpeakerPayloads.AudioChunk.ID, SpeakerPayloads.AudioChunk.CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                        com.ginka.explainstone.client.audio.SpeakerAudioCache.onAudioChunk(payload);
+                }));
+        registrar.playToClient(SpeakerPayloads.ImportReply.ID, SpeakerPayloads.ImportReply.CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                        com.ginka.explainstone.client.audio.SpeakerAudioCache.onImportReply(payload);
+                }));
+        registrar.playToClient(SpeakerPayloads.Broadcast.ID, SpeakerPayloads.Broadcast.CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                        com.ginka.explainstone.client.audio.SpeakerAudioCache.onBroadcast(payload);
+                }));
         registrar.playToServer(VoicePayloads.Chunk.ID, VoicePayloads.Chunk.CODEC,
                 (payload, context) -> context.enqueueWork(() ->
                         VoiceNetworking.onChunk((ServerPlayer) context.player(), payload)));
