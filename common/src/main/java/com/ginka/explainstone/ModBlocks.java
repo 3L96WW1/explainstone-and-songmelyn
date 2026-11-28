@@ -38,6 +38,7 @@ public final class ModBlocks {
     public static Block andesiteSpeakerBlock;
     public static Block songmelynBlock;
     public static Block broadcastTransmitter;
+    public static Block advancedBroadcastTransmitter;
     public static BlockEntityType<SpeakerBlockEntity> speakerBlockEntity;
 
     private ModBlocks() {
@@ -61,6 +62,10 @@ public final class ModBlocks {
         broadcastTransmitter = Registry.register(BuiltInRegistries.BLOCK, id("broadcast_transmitter"),
                 new BroadcastTransmitterBlock(blockProps("broadcast_transmitter")));
         ALL.add(broadcastTransmitter);
+
+        advancedBroadcastTransmitter = Registry.register(BuiltInRegistries.BLOCK, id("advanced_broadcast_transmitter"),
+                new AdvancedBroadcastTransmitterBlock(blockProps("advanced_broadcast_transmitter")));
+        ALL.add(advancedBroadcastTransmitter);
     }
 
     public static void registerItems() {

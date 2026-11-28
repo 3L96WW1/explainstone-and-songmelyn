@@ -35,7 +35,7 @@ public class SpeakerBlockEntity extends BlockEntity {
     private int channel = 234;
     private boolean receiveMode;
     private boolean speakerEnabled = true;
-    private int transmitRange = 512;
+    private int transmitRange = -1;
     private int volume = 100;
     private int audibleRange = 40;
     private int timerSeconds;
@@ -130,11 +130,18 @@ public class SpeakerBlockEntity extends BlockEntity {
     }
 
     public int getTransmitRange() {
-        return this.transmitRange;
+        return this.transmitRange < 0 ? maxTransmitRange() : this.transmitRange;
+    }
+
+    /** 高级发信器 1024，普通发信器 512。 */
+    public int maxTransmitRange() {
+        return this.getBlockState().getBlock()
+                instanceof com.ginka.explainstone.AdvancedBroadcastTransmitterBlock
+                ? com.ginka.explainstone.AdvancedBroadcastTransmitterBlock.MAX_RANGE : 512;
     }
 
     public void setTransmitRange(int range) {
-        this.transmitRange = Math.max(32, Math.min(512, range));
+        this.transmitRange = Math.max(32, Math.min(maxTransmitRange(), range));
         this.sync();
     }
 
@@ -248,7 +255,8 @@ public class SpeakerBlockEntity extends BlockEntity {
         this.receiveMode = in.getBooleanOr("receiveMode", this.receiveMode);
         this.timerSeconds = Math.max(0, in.getIntOr("timerSeconds", this.timerSeconds));
         this.speakerEnabled = in.getBooleanOr("speakerEnabled", this.speakerEnabled);
-        this.transmitRange = Math.max(32, Math.min(512, in.getIntOr("transmitRange", this.transmitRange)));
+        int storedRange = in.getIntOr("transmitRange", this.transmitRange);
+        this.transmitRange = storedRange < 0 ? -1 : Math.max(32, Math.min(1024, storedRange));
         this.volume = Math.max(0, Math.min(100, in.getIntOr("volume", this.volume)));
         this.audibleRange = Math.max(8, Math.min(48, in.getIntOr("audibleRange", this.audibleRange)));
     }

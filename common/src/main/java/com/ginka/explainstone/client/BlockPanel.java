@@ -49,6 +49,9 @@ public final class BlockPanel implements SpeakerPanel {
             return Component.translatable("screen.explainstone.title.speaker");
         }
         net.minecraft.world.level.block.Block block = client.level.getBlockState(this.pos).getBlock();
+        if (block instanceof com.ginka.explainstone.AdvancedBroadcastTransmitterBlock) {
+            return Component.translatable("screen.explainstone.title.advanced_transmitter");
+        }
         if (block instanceof BroadcastTransmitterBlock) {
             return Component.translatable("screen.explainstone.title.transmitter");
         }
@@ -117,6 +120,16 @@ public final class BlockPanel implements SpeakerPanel {
     public int audibleRange() {
         SpeakerBlockEntity be = this.entity();
         return be == null ? 40 : be.getAudibleRange();
+    }
+
+    @Override
+    public int maxTransmitRange() {
+        Minecraft client = Minecraft.getInstance();
+        if (client.level != null && client.level.getBlockState(this.pos).getBlock()
+                instanceof com.ginka.explainstone.AdvancedBroadcastTransmitterBlock) {
+            return com.ginka.explainstone.AdvancedBroadcastTransmitterBlock.MAX_RANGE;
+        }
+        return 512;
     }
 
     @Override

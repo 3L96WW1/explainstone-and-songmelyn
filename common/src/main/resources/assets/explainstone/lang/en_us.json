@@ -70,5 +70,7 @@
   "message.explainstone.voice.title": "Trumpet",
   "message.explainstone.voice.unavailable": "Voice is not available on this server (mod missing or version mismatch)",
   "message.explainstone.voice.no_device": "No usable microphone found",
-  "message.explainstone.voice.encoder_failed": "Failed to initialise the audio encoder"
+  "message.explainstone.voice.encoder_failed": "Failed to initialise the audio encoder",
+  "block.explainstone.advanced_broadcast_transmitter": "Advanced Broadcast Transmitter",
+  "screen.explainstone.title.advanced_transmitter": "Advanced Broadcast Transmitter"
 }

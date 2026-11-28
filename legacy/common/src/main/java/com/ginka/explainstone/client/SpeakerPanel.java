@@ -49,6 +49,11 @@ public interface SpeakerPanel {
 
     int transmitRange();
 
+    /** 这台发信器的最大信号范围（高级发信器 1024，普通 512）。 */
+    default int maxTransmitRange() {
+        return 512;
+    }
+
     int timerSeconds();
 
     /** 当前是否正在放音（决定标题后面加不加「播放中」）。 */

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "ggg",
+    "gTg",
+    "ggg"
+  ],
+  "key": {
+    "g": {
+      "item": "minecraft:gold_ingot"
+    },
+    "T": {
+      "item": "explainstone:broadcast_transmitter"
+    }
+  },
+  "result": {
+    "id": "explainstone:advanced_broadcast_transmitter",
+    "count": 1
+  }
+}

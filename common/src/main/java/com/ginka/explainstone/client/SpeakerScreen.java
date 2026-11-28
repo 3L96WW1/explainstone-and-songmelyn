@@ -220,7 +220,8 @@ public class SpeakerScreen extends Screen {
         if (this.panel().transmitter()) {
             int value = this.panel().transmitRange();
             this.rangeSlider = this.addRenderableWidget(new IntSlider(this.left, this.sliderY, this.panelW, BTN_H,
-                    Component.translatable("screen.explainstone.slider.range").getString(), 32, 512, value, v -> this.queueRange(v, true)));
+                    Component.translatable("screen.explainstone.slider.range").getString(), 32,
+                    this.panel().maxTransmitRange(), value, v -> this.queueRange(v, true)));
         } else {
             int distance = this.panel().audibleRange();
             int volume = this.panel().volume();

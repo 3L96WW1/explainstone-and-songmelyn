@@ -1,6 +1,10 @@
 # Changelog
 
-## 未发布 — 修复
+### 新增
+- **高级广播发信器**（白色外壳）：与广播发信器相同玩法，信号范围提升到 **1024 格**（普通发信器 512）。
+  配方：8 个金锭围绕 1 个广播发信器。
+
+## 未发布 — 新增/修复
 
 ### 独立服务端
 - NeoForge 的 S2C 数据包（`speaker_audio` / `speaker_audio_chunk` / `speaker_import_reply` / `speaker_broadcast` 等）改为在两端公共网络类注册；
