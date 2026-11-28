@@ -573,43 +573,10 @@ public class SpeakerScreen extends Screen {
     private void openFileDialog(Path inbox) {
         Minecraft client = Minecraft.getInstance();
         Thread thread = new Thread(() -> {
-            String chosen = null;
-            boolean failed = false;
-            try {
-                java.awt.FileDialog dialog = new java.awt.FileDialog((java.awt.Frame) null, "选择 ogg 音频",
-                        java.awt.FileDialog.LOAD);
-                dialog.setDirectory(inbox.toString());
-                dialog.setFilenameFilter((dir, name) -> name.toLowerCase().endsWith(".ogg"));
-                dialog.setMultipleMode(false);
-                dialog.setVisible(true);
-                if (dialog.getFile() != null) {
-                    chosen = new File(dialog.getDirectory(), dialog.getFile()).getAbsolutePath();
-                }
-                dialog.dispose();
-            } catch (Throwable t) {
-                failed = true;
-            }
-            if (chosen == null && failed) {
-                try {
-                    final String[] picked = {null};
-                    javax.swing.SwingUtilities.invokeAndWait(() -> {
-                        javax.swing.JFileChooser chooser = new javax.swing.JFileChooser();
-                        chooser.setDialogTitle("选择 ogg 音频");
-                        chooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("Ogg 音频 (*.ogg)", "ogg"));
-                        chooser.setCurrentDirectory(inbox.toFile());
-                        if (chooser.showOpenDialog(null) == javax.swing.JFileChooser.APPROVE_OPTION
-                                && chooser.getSelectedFile() != null) {
-                            picked[0] = chooser.getSelectedFile().getAbsolutePath();
-                        }
-                    });
-                    chosen = picked[0];
-                } catch (Throwable ignored) {
-                }
-            }
-            final String result = chosen;
+            String chosen = com.ginka.explainstone.client.audio.AudioFilePicker.pick(inbox, "选择 ogg 音频");
             client.execute(() -> {
-                if (result != null) {
-                    SpeakerAudioCache.importFile(client, this.pos, Path.of(result));
+                if (chosen != null) {
+                    SpeakerAudioCache.importFile(client, this.pos, Path.of(chosen));
                     return;
                 }
                 List<Path> files = listInbox(inbox);
