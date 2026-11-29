@@ -2,19 +2,25 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "pattern": [
-    " i ",
-    "iNi",
-    " r "
+    "tLt",
+    "iRi",
+    "iSi"
   ],
   "key": {
+    "t": {
+      "item": "minecraft:redstone_torch"
+    },
+    "L": {
+      "item": "minecraft:lever"
+    },
     "i": {
       "item": "minecraft:iron_ingot"
     },
-    "N": {
-      "item": "minecraft:note_block"
-    },
-    "r": {
+    "R": {
       "item": "minecraft:redstone"
+    },
+    "S": {
+      "item": "minecraft:stick"
     }
   },
   "result": {
