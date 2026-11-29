@@ -1,6 +1,6 @@
 # Explainstone and Songmelyn · 讲解石与颂美铃
 
-> 当前测试版本：**1.1.0-beta+1.20.1**（Minecraft 1.20.1，Fabric + Forge）
+> 当前测试版本：**2.0.0+1.20.1**（Minecraft 1.20.1，Fabric + Forge）
 
 [![build](https://github.com/3L96WW1/explainstone-and-songmelyn/actions/workflows/build.yml/badge.svg)](https://github.com/3L96WW1/explainstone-and-songmelyn/actions/workflows/build.yml)
 [![license](https://img.shields.io/badge/license-MPL--2.0-blue)](LICENSE)
