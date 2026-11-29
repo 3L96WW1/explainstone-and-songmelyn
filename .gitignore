@@ -60,3 +60,7 @@ fabric-1.20.1/
 
 # 运行时日志（本地测试 / 启动产生）
 logs/
+
+# 开发客户端运行时目录
+legacy/fabric/runs/
+runs/

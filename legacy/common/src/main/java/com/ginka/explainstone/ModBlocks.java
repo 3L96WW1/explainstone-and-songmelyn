@@ -60,6 +60,10 @@ public final class ModBlocks {
         broadcastTransmitter = Registry.register(BuiltInRegistries.BLOCK, id("broadcast_transmitter"),
                 new BroadcastTransmitterBlock(BlockBehaviour.Properties.of().strength(1.05f)));
         ALL.add(broadcastTransmitter);
+
+        advancedBroadcastTransmitter = Registry.register(BuiltInRegistries.BLOCK, id("advanced_broadcast_transmitter"),
+                new AdvancedBroadcastTransmitterBlock(BlockBehaviour.Properties.of().strength(1.05f)));
+        ALL.add(advancedBroadcastTransmitter);
     }
 
     public static void registerItems() {
