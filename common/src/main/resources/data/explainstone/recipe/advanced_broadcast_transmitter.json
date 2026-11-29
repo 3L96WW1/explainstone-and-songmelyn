@@ -2,16 +2,28 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "pattern": [
-    "ggg",
-    "gTg",
-    "ggg"
+    "tat",
+    "ioi",
+    "rci"
   ],
   "key": {
-    "g": {
-      "item": "minecraft:gold_ingot"
+    "t": {
+      "item": "minecraft:redstone_torch"
     },
-    "T": {
-      "item": "explainstone:broadcast_transmitter"
+    "a": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "i": {
+      "item": "minecraft:iron_ingot"
+    },
+    "o": {
+      "item": "minecraft:observer"
+    },
+    "r": {
+      "item": "minecraft:redstone"
+    },
+    "c": {
+      "item": "minecraft:comparator"
     }
   },
   "result": {

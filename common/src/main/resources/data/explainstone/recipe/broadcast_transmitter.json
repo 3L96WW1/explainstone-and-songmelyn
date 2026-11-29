@@ -2,28 +2,19 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "pattern": [
-    "tat",
-    "ioi",
-    "rci"
+    " i ",
+    "iNi",
+    " r "
   ],
   "key": {
-    "t": {
-      "item": "minecraft:redstone_torch"
-    },
-    "a": {
-      "item": "minecraft:amethyst_shard"
-    },
     "i": {
       "item": "minecraft:iron_ingot"
     },
-    "o": {
-      "item": "minecraft:observer"
+    "N": {
+      "item": "minecraft:note_block"
     },
     "r": {
       "item": "minecraft:redstone"
-    },
-    "c": {
-      "item": "minecraft:comparator"
     }
   },
   "result": {
