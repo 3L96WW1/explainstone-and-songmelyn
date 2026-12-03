@@ -70,6 +70,7 @@ public final class ModBlocks {
         if (ALL.isEmpty()) {
             registerBlocks();
         }
+        ModItems.register();
         for (Block block : ALL) {
             Registry.register(BuiltInRegistries.ITEM,
                     BuiltInRegistries.BLOCK.getKey(block),
@@ -80,6 +81,9 @@ public final class ModBlocks {
     public static void addCreativeTabEntries(Consumer<ItemLike> consumer) {
         for (Block block : ALL) {
             consumer.accept(block);
+        }
+        if (ModItems.trumpet != null) {
+            consumer.accept(ModItems.trumpet);
         }
     }
 

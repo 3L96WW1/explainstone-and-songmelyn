@@ -262,6 +262,23 @@ public final class SpeakerAudio {
         }
     }
 
+    /** 音频下载完成的回调（特朗谱要在拿到文件后重开声音）。 */
+    private static final java.util.List<java.util.function.Consumer<String>> AUDIO_LISTENERS = new java.util.ArrayList<>();
+
+    public static void addAudioListener(java.util.function.Consumer<String> listener) {
+        AUDIO_LISTENERS.add(listener);
+    }
+
+    /** 给特朗谱用：按给定量创建一个流式声音（不放进方块的 VOICES 表）。 */
+    public static SpeakerSoundInstance createSound(BlockPos anchor, Track track, int range, int volume,
+                                                   double offsetSeconds) {
+        if (factory == null) {
+            return null;
+        }
+        requestAudio(track);
+        return factory.create(anchor, track, range, volume, offsetSeconds);
+    }
+
     private static void stop(BlockPos pos) {
         Active active = ACTIVE.remove(pos);
         if (active != null) {
@@ -363,7 +380,7 @@ public final class SpeakerAudio {
      * 现在本地已有文件就直接不发请求，标记只表示「正在传输中」；
      * 并且带上已收到的分片数，支持断点续传。
      */
-    private static void requestAudio(Track track) {
+    public static void requestAudio(Track track) {
         if (!track.isFile()) {
             return;
         }
@@ -438,6 +455,13 @@ public final class SpeakerAudio {
     }
 
     public static void onAudioReceived(String sha1) {
+        for (java.util.function.Consumer<String> listener : AUDIO_LISTENERS) {
+            try {
+                listener.accept(sha1);
+            } catch (RuntimeException ignored) {
+                // 监听器出错不影响主流程
+            }
+        }
         REQUESTED.remove(sha1);
         Iterator<Map.Entry<BlockPos, Active>> iterator = ACTIVE.entrySet().iterator();
         while (iterator.hasNext()) {

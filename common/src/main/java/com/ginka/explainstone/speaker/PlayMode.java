@@ -33,6 +33,19 @@ public enum PlayMode implements StringRepresentable {
         return values[(this.ordinal() + 1) % values.length];
     }
 
+    public String asString() {
+        return this.id;
+    }
+
+    public static PlayMode byName(String name) {
+        for (PlayMode mode : values()) {
+            if (mode.id.equals(name)) {
+                return mode;
+            }
+        }
+        return SEQUENCE;
+    }
+
     public static PlayMode byOrdinal(int ordinal) {
         PlayMode[] values = values();
         return ordinal >= 0 && ordinal < values.length ? values[ordinal] : SEQUENCE;
