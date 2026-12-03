@@ -233,12 +233,14 @@ public class SpeakerScreen extends Screen {
         // 频率：350.xxx 喵
         SpeakerBlockEntity be = this.speaker();
         int channel = be == null ? DEFAULT_CHANNEL : be.getChannel();
-        // 频率左右各加一个 − / + 按钮：单击 ±1，比手打快也不会打错喵
-        this.addRenderableWidget(Button.builder(Component.literal("−"), b -> this.stepChannel(-1))
-                .bounds(this.left + 34, this.channelY, 16, 18).build());
-        this.addRenderableWidget(Button.builder(Component.literal("+"), b -> this.stepChannel(1))
-                .bounds(this.left + 116, this.channelY, 16, 18).build());
-        this.channelField = new EditBox(this.font, this.left + 54, this.channelY, 58, 18,
+        // 频率 ±1 按钮：只在面板够宽时显示，否则会压到「确认/重置」喵
+        if (this.panelW >= 264) {
+            this.addRenderableWidget(Button.builder(Component.literal("−"), b -> this.stepChannel(-1))
+                    .bounds(this.left + this.panelW - 44, this.channelY - 1, 18, BTN_H).build());
+            this.addRenderableWidget(Button.builder(Component.literal("+"), b -> this.stepChannel(1))
+                    .bounds(this.left + this.panelW - 22, this.channelY - 1, 18, BTN_H).build());
+        }
+        this.channelField = new EditBox(this.font, this.left + 34, this.channelY, 62, 18,
                 Component.translatable("screen.explainstone.label.frequency"));
         this.channelField.setMaxLength(CHANNEL_PREFIX.length() + 3);
         this.channelField.setValue(CHANNEL_PREFIX + String.format("%03d", channel));
