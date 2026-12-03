@@ -233,7 +233,12 @@ public class SpeakerScreen extends Screen {
         // 频率：350.xxx 喵
         SpeakerBlockEntity be = this.speaker();
         int channel = be == null ? DEFAULT_CHANNEL : be.getChannel();
-        this.channelField = new EditBox(this.font, this.left + 34, this.channelY, 62, 18,
+        // 频率左右各加一个 − / + 按钮：单击 ±1，比手打快也不会打错喵
+        this.addRenderableWidget(Button.builder(Component.literal("−"), b -> this.stepChannel(-1))
+                .bounds(this.left + 34, this.channelY, 16, 18).build());
+        this.addRenderableWidget(Button.builder(Component.literal("+"), b -> this.stepChannel(1))
+                .bounds(this.left + 116, this.channelY, 16, 18).build());
+        this.channelField = new EditBox(this.font, this.left + 54, this.channelY, 58, 18,
                 Component.translatable("screen.explainstone.label.frequency"));
         this.channelField.setMaxLength(CHANNEL_PREFIX.length() + 3);
         this.channelField.setValue(CHANNEL_PREFIX + String.format("%03d", channel));
@@ -611,6 +616,19 @@ public class SpeakerScreen extends Screen {
                     .limit(8).toList();
         } catch (IOException e) {
             return List.of();
+        }
+    }
+
+    /** 频率 ±1（0~999 循环），同时刷新输入框。 */
+    private void stepChannel(int delta) {
+        SpeakerBlockEntity be = this.speaker();
+        if (be == null) {
+            return;
+        }
+        int next = Math.floorMod(be.getChannel() + delta, 1000);
+        send(SpeakerPayloads.ACTION_SET_CHANNEL, next);
+        if (this.channelField != null) {
+            this.channelField.setValue(CHANNEL_PREFIX + String.format("%03d", next));
         }
     }
 
