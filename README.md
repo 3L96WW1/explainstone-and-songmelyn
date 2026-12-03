@@ -153,6 +153,7 @@ cd explainstone-and-songmelyn
 
 - **代码**：Mozilla Public License 2.0（见 `LICENSE`）—— 你可以自由使用、修改、随整合包分发；修改过的**本模组源文件**需要继续以 MPL-2.0 开源。
 - **素材**（贴图、图标、内置代码生成的音频等）：© GINKA_3L96WW1，保留所有权利；仅允许随本模组原样分发，禁止单独提取用于其他作品。
+  第三方使用申请与已授权项目见 [`ASSETS.md`](ASSETS.md)。
   - 说明：石头 / 圆石 / 花岗岩 / 闪长岩 / 安山岩变体的**网罩正面贴图**基于 Minecraft 原版材质制作，仅在本模组内使用；Minecraft 及其材质版权归 Mojang / Microsoft 所有。
 - 玩家自行导入的音频归上传者所有，本模组不附带任何第三方音乐。
 - 本项目与 Mojang / Microsoft 无关联。
