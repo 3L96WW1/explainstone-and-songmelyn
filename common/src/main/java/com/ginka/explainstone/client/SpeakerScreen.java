@@ -188,7 +188,12 @@ public class SpeakerScreen extends Screen {
 
         // 频率：350.xxx 喵
         int channel = this.panel().channel();
-        this.channelField = new EditBox(this.font, this.left + 34, this.channelY, 62, 18,
+                // 频率左右各加一个 − / + 按钮喵
+        this.addRenderableWidget(Button.builder(Component.literal("−"), b -> this.stepChannel(-1))
+                .bounds(this.left + 34, this.channelY, 16, 18).build());
+        this.addRenderableWidget(Button.builder(Component.literal("+"), b -> this.stepChannel(1))
+                .bounds(this.left + 34 + 82, this.channelY, 16, 18).build());
+        this.channelField = new EditBox(this.font, this.left + 34 + 18, this.channelY, 64, 18,
                 Component.translatable("screen.explainstone.label.frequency"));
         this.channelField.setMaxLength(CHANNEL_PREFIX.length() + 3);
         this.channelField.setValue(CHANNEL_PREFIX + String.format("%03d", channel));
@@ -296,6 +301,15 @@ public class SpeakerScreen extends Screen {
         this.updatingField = true;
         this.channelField.setValue(CHANNEL_PREFIX + String.format("%03d", Math.floorMod(channel, 1000)));
         this.updatingField = false;
+    }
+
+    /** 频率 ±1（0~999 循环），同时刷新输入框。 */
+    private void stepChannel(int delta) {
+        int next = Math.floorMod(this.panel().channel() + delta, 1000);
+        send(SpeakerPayloads.ACTION_SET_CHANNEL, next);
+        if (this.channelField != null) {
+            this.channelField.setValue("350." + String.format("%03d", next));
+        }
     }
 
     private void refreshLabels() {
