@@ -272,7 +272,14 @@ public final class SpeakerAudio {
         requestAudio(track);
         SpeakerSoundInstance sound = factory.create(pos, track, range, volume, startOffsetSeconds);
         ACTIVE.put(pos, new Active(sound, track, index, selected, mode, receive));
-        soundManager.play(sound);
+        try {
+            soundManager.play(sound);
+        } catch (RuntimeException error) {
+            // 别的模组改过 SoundEngine 时不要让整个播放路径崩掉，记一条日志即可喵
+            LOGGER.warn("播放失败 pos={} track={}", pos.toShortString(), track.id(), error);
+            ACTIVE.remove(pos);
+            return;
+        }
         if (receive) {
             LOGGER.info("receive voice start pos={} track={}", pos.toShortString(), track.id());
         } else {
