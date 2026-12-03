@@ -18,6 +18,8 @@ public final class ExplainstoneForgeClient {
         @SubscribeEvent
         public static void onClientSetup(FMLClientSetupEvent event) {
             SpeakerAudio.setSoundFactory(ForgeSpeakerSound::new);
+            com.ginka.explainstone.voice.VoiceManager.setSoundFactory(ForgeVoiceSound::new);
+            com.ginka.explainstone.client.VoiceClientHooks.init();
             ExplainstoneClient.init();
         }
     }

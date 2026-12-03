@@ -226,4 +226,16 @@ public final class TrumpetAudio {
             }
         }
     }
+
+    /** 服务端推来的特朗谱状态：写回客户端背包里的那份物品，界面才能立刻刷新。 */
+    public static void onStateSync(com.ginka.explainstone.trumpet.TrumpetPayloads.StateSync payload) {
+        Minecraft client = Minecraft.getInstance();
+        if (client.player == null) {
+            return;
+        }
+        var stack = client.player.getInventory().getItem(payload.slot());
+        if (stack.getItem() instanceof com.ginka.explainstone.trumpet.TrumpetItem) {
+            com.ginka.explainstone.trumpet.TrumpetStates.set(stack, payload.state());
+        }
+    }
 }

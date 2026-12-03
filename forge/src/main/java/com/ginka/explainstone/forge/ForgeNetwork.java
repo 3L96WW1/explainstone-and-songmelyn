@@ -48,6 +48,19 @@ public final class ForgeNetwork implements Network {
                 case REQUEST -> SpeakerNetworking.handleRequest(player, SpeakerPayloads.RequestAudio.read(buffer));
                 case IMPORT_QUERY -> SpeakerNetworking.handleImportQuery(player, SpeakerPayloads.ImportQuery.read(buffer));
                 case CANCEL -> SpeakerNetworking.handleCancel(player, SpeakerPayloads.CancelAudio.read(buffer));
+                case TRUMPET_ACTION -> com.ginka.explainstone.trumpet.TrumpetNetworking.handleAction(
+                        player, com.ginka.explainstone.trumpet.TrumpetPayloads.Action.read(buffer));
+                case TRUMPET_IMPORT_QUERY -> com.ginka.explainstone.trumpet.TrumpetNetworking.handleImportQuery(
+                        player, com.ginka.explainstone.trumpet.TrumpetPayloads.ImportQuery.read(buffer));
+                case TRUMPET_IMPORT_CHUNK -> com.ginka.explainstone.trumpet.TrumpetNetworking.handleImport(
+                        player, com.ginka.explainstone.trumpet.TrumpetPayloads.ImportChunk.read(buffer));
+                case TRUMPET_PLAY -> {
+                    var play = com.ginka.explainstone.trumpet.TrumpetPayloads.Play.read(buffer);
+                    com.ginka.explainstone.trumpet.TrumpetNetworking.handleAction(player,
+                            new com.ginka.explainstone.trumpet.TrumpetPayloads.Action(play.slot(), 2, play.index()));
+                }
+                case VOICE_CHUNK -> com.ginka.explainstone.voice.VoiceNetworking.onChunk(
+                        player, com.ginka.explainstone.voice.VoicePayloads.Chunk.read(buffer));
                 case RESYNC -> {
                     SpeakerPayloads.Resync.read(buffer);
                     SpeakerNetworking.onJoin(player);
@@ -59,6 +72,12 @@ public final class ForgeNetwork implements Network {
             switch (channel) {
                 case AUDIO -> SpeakerAudioCache.onAudioChunk(SpeakerPayloads.AudioChunk.read(buffer));
                 case BROADCAST -> SpeakerAudioCache.onBroadcast(SpeakerPayloads.Broadcast.read(buffer));
+                case TRUMPET_STATE -> com.ginka.explainstone.client.audio.TrumpetAudio.onStateSync(
+                        com.ginka.explainstone.trumpet.TrumpetPayloads.StateSync.read(buffer));
+                case VOICE_FRAME -> com.ginka.explainstone.voice.VoiceManager.onFrame(
+                        com.ginka.explainstone.voice.VoicePayloads.Frame.read(buffer));
+                case VOICE_SPEAKING -> com.ginka.explainstone.voice.VoiceManager.onSpeaking(
+                        com.ginka.explainstone.voice.VoicePayloads.Speaking.read(buffer));
                 case AUDIO_META -> SpeakerAudioCache.onAudioMeta(SpeakerPayloads.AudioMeta.read(buffer));
                 case IMPORT_REPLY -> SpeakerAudioCache.onImportReply(SpeakerPayloads.ImportReply.read(buffer));
                 default -> {
