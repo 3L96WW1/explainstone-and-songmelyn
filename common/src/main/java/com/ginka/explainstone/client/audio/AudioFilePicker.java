@@ -9,6 +9,7 @@ import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -18,24 +19,34 @@ import java.util.concurrent.TimeUnit;
  * <p>
  * 调用方必须在后台线程调它——弹窗是阻塞的。
  * <p>
- * 为什么不用 AWT 一把梭：Linux 上的 {@code java.awt.FileDialog} 只走 X11，纯 Wayland
- * （GNOME、KDE、Hyprland 的默认会话）会直接抛 {@code AWTError: Can't connect to X11
- * window server}，而且它画的是 Java 自绘的 Motif 窗口，本来也不是系统原生选择器。
- * zenity / kdialog 在纯 Wayland 下能正常弹，所以 Unix 上优先用它们，AWT 只兜底。喵
+ * 三个平台各走各的原生对话框：
+ * <ul>
+ *   <li>Windows：PowerShell 调 {@code System.Windows.Forms.OpenFileDialog}</li>
+ *   <li>macOS：{@code osascript} 调 {@code choose file}</li>
+ *   <li>Linux/BSD：{@code zenity} 或 {@code kdialog}（纯 Wayland 下也能弹）</li>
+ * </ul>
+ * 都不可用时退回 AWT。喵
  */
 public final class AudioFilePicker {
     private AudioFilePicker() {
     }
 
     public static String pick(Path startDir, String title) {
-        if (isUnixLike()) {
-            for (String[] command : nativeDialogs(startDir, title)) {
-                if (!commandExists(command[0])) {
-                    continue;
-                }
-                // 找到一个就不再试下一个：用户点了取消就是取消，不该再弹第二次
-                return runDialog(command);
+        String os = System.getProperty("os.name", "").toLowerCase();
+        List<String[]> candidates = new ArrayList<>();
+        if (os.contains("win")) {
+            candidates.addAll(windowsDialogs(startDir, title));
+        } else if (os.contains("mac") || os.contains("darwin")) {
+            candidates.add(macDialog(startDir, title));
+        } else if (isUnixLike()) {
+            candidates.addAll(unixDialogs(startDir, title));
+        }
+        for (String[] command : candidates) {
+            if (!commandExists(command[0])) {
+                continue;
             }
+            // 找到一个就不再试下一个：用户点了取消就是取消，不该再弹第二次
+            return runDialog(command);
         }
         return awtDialog(startDir, title);
     }
@@ -45,8 +56,30 @@ public final class AudioFilePicker {
         return os.contains("linux") || os.contains("freebsd") || os.contains("unix");
     }
 
-    /** 按桌面环境覆盖顺序排：zenity 在 KDE 下也能用，kdialog 只在 KDE 系有。 */
-    static List<String[]> nativeDialogs(Path startDir, String title) {
+    /** Windows：优先 PowerShell 7（pwsh），再退到系统自带的 Windows PowerShell。 */
+    static List<String[]> windowsDialogs(Path startDir, String title) {
+        String dir = startDir == null ? "" : startDir.toString().replace("'", "''");
+        String script = String.join(" ",
+                "Add-Type -AssemblyName System.Windows.Forms;",
+                "$d = New-Object System.Windows.Forms.OpenFileDialog;",
+                "$d.Title = '" + title.replace("'", "''") + "';",
+                "$d.Filter = 'Ogg 音频 (*.ogg)|*.ogg|所有文件 (*.*)|*.*';",
+                dir.isEmpty() ? "" : "$d.InitialDirectory = '" + dir + "';",
+                "if ($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { Write-Output $d.FileName }");
+        return List.of(
+                new String[]{"pwsh", "-NoProfile", "-STA", "-Command", script},
+                new String[]{"powershell", "-NoProfile", "-STA", "-Command", script});
+    }
+
+    /** macOS：osascript 的 choose file，取消时非 0 退出，正好当作 null。 */
+    static String[] macDialog(Path startDir, String title) {
+        String prompt = title.replace("\"", "\\\"");
+        String script = "POSIX path of (choose file with prompt \"" + prompt + "\" of type {\"ogg\"})";
+        return new String[]{"osascript", "-e", script};
+    }
+
+    /** Linux：按桌面环境覆盖顺序排：zenity 在 KDE 下也能用，kdialog 只在 KDE 系有。 */
+    static List<String[]> unixDialogs(Path startDir, String title) {
         String dir = startDir == null ? "" : startDir.toString();
         return List.of(
                 new String[]{"zenity", "--file-selection", "--title=" + title,
@@ -59,9 +92,20 @@ public final class AudioFilePicker {
         if (path == null || path.isEmpty()) {
             return false;
         }
+        // Windows 上 PATH 里的名字通常带 .exe，两个都试一下
+        List<String> names = name.endsWith(".exe") ? List.of(name) : List.of(name, name + ".exe");
         for (String dir : path.split(File.pathSeparator)) {
-            if (!dir.isEmpty() && Files.isExecutable(Path.of(dir, name))) {
-                return true;
+            if (dir.isEmpty()) {
+                continue;
+            }
+            for (String candidate : names) {
+                try {
+                    if (Files.isExecutable(Path.of(dir, candidate))) {
+                        return true;
+                    }
+                } catch (RuntimeException ignored) {
+                    // 非法路径字符，跳过
+                }
             }
         }
         return false;
@@ -70,12 +114,15 @@ public final class AudioFilePicker {
     /** 跑一个选择器，路径从 stdout 读。取消（非 0 退出）或出错返回 null。 */
     static String runDialog(String[] command) {
         try {
-            Process process = new ProcessBuilder(command).start();
+            Process process = new ProcessBuilder(command).redirectErrorStream(false).start();
             // 先读完 stdout 再 waitFor：大目录下管道可能写满，顺序反了会互相等
             byte[] output = process.getInputStream().readAllBytes();
             int exit = process.waitFor();
             String chosen = new String(output, StandardCharsets.UTF_8).trim();
-            return exit == 0 && !chosen.isEmpty() ? chosen : null;
+            if (exit != 0 || chosen.isEmpty()) {
+                return null;
+            }
+            return chosen;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return null;
