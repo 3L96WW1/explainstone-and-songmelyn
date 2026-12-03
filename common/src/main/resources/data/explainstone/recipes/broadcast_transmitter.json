@@ -24,7 +24,7 @@
     }
   },
   "result": {
-    "id": "explainstone:broadcast_transmitter",
-    "count": 1
+    "count": 1,
+    "item": "explainstone:broadcast_transmitter"
   }
 }

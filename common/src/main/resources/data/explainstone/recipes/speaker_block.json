@@ -18,7 +18,7 @@
     }
   },
   "result": {
-    "id": "explainstone:speaker_block",
-    "count": 1
+    "count": 1,
+    "item": "explainstone:speaker_block"
   }
 }

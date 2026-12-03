@@ -8,7 +8,7 @@
   ],
   "key": {
     "m": {
-      "item": "minecraft:white_wool"
+      "item": "minecraft:cobblestone"
     },
     "n": {
       "item": "minecraft:note_block"
@@ -18,7 +18,7 @@
     }
   },
   "result": {
-    "id": "explainstone:songmelyn_block",
-    "count": 1
+    "count": 1,
+    "item": "explainstone:cobblestone_speaker_block"
   }
 }

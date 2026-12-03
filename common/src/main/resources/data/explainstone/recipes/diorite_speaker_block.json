@@ -8,7 +8,7 @@
   ],
   "key": {
     "m": {
-      "item": "minecraft:andesite"
+      "item": "minecraft:diorite"
     },
     "n": {
       "item": "minecraft:note_block"
@@ -18,7 +18,7 @@
     }
   },
   "result": {
-    "id": "explainstone:andesite_speaker_block",
-    "count": 1
+    "count": 1,
+    "item": "explainstone:diorite_speaker_block"
   }
 }
