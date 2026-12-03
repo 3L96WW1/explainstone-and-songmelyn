@@ -187,8 +187,23 @@ public final class BroadcastRegistry {
                         int candidate = level.getRandom().nextInt(entry.tracks().size() - 1);
                         yield candidate >= entry.index() ? candidate + 1 : candidate;
                     }
-                    case SEQUENCE -> (entry.index() + 1) % entry.tracks().size();
+                    case LOOP -> (entry.index() + 1) % entry.tracks().size();
+                    // 顺序：播到最后一首就停（-1 表示没有下一首）
+                    case SEQUENCE -> entry.index() + 1 < entry.tracks().size() ? entry.index() + 1 : -1;
                 };
+                if (next < 0) {
+                    // 顺序模式播完最后一首：撤掉广播并通知收信端停止
+                    map.remove(pos);
+                    for (ServerPlayer player : level.players()) {
+                        send(player, entry.channel(), null, level);
+                    }
+                    BlockState stopState = level.getBlockState(pos);
+                    if (stopState.getBlock() instanceof BroadcastTransmitterBlock
+                            && stopState.getValue(BroadcastTransmitterBlock.PLAYING)) {
+                        level.setBlock(pos, stopState.setValue(BroadcastTransmitterBlock.PLAYING, false), 3);
+                    }
+                    continue;
+                }
                 Entry updated = new Entry(entry.channel(), entry.tracks(), entry.tracksHash(), next,
                         entry.mode(), entry.range(), entry.session(), level.getGameTime());
                 map.put(pos, updated);

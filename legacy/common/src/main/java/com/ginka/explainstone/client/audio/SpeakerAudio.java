@@ -215,8 +215,14 @@ public final class SpeakerAudio {
                             int candidate = RANDOM.nextInt(tracks.size() - 1);
                             yield candidate >= active.index ? candidate + 1 : candidate;
                         }
-                        case SEQUENCE -> (active.index + 1) % tracks.size();
+                        case LOOP -> (active.index + 1) % tracks.size();
+                        // 顺序：播到最后一首就停
+                        case SEQUENCE -> active.index + 1 < tracks.size() ? active.index + 1 : -1;
                     };
+                    if (next < 0) {
+                        stop(pos);
+                        continue;
+                    }
                     stop(pos);
                     Track nextTrack = tracks.get(next);
                     long start = LOCAL_START.computeIfAbsent(nextTrack.id(), id -> clock);

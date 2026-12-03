@@ -61,6 +61,11 @@ public final class ExplainstoneClient {
     }
 
     public static boolean openSpeakerScreen(Level level, BlockPos pos) {
+        // 蹲下右键不该开界面：这是玩家想在方块上放东西的信号喵
+        var self = net.minecraft.client.Minecraft.getInstance().player;
+        if (self != null && self.isSecondaryUseActive()) {
+            return false;
+        }
         if (!level.isClientSide()) {
             return false;
         }
