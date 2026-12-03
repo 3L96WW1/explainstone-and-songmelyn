@@ -53,6 +53,17 @@
 （https://github.com/3L96WW1/explainstone-and-songmelyn）修改
 ```
 
+## 关于移植 / Porting policy
+
+- **想移植到其他 Minecraft 版本或加载器？请先联系作者。**
+  本项目的代码与美术资源均不授权"先做后问"的移植；未经许可的移植不会获得素材使用许可。
+- **缺少某个版本的支持？直接联系作者即可。**
+  Minecraft 1.20.1 / 1.21–1.21.1 / 26.1–26.2 的适配由作者维护，需要新版本可以提出，作者会评估并适配。
+- 联系方式：GitHub Issue（推荐）或站内私信。
+
+> 说明：本项目代码目前以 MPL-2.0 发布，MPL 本身允许 fork；但**美术资源是保留所有权利的**，
+> 任何移植若要使用本项目贴图/模型，必须事先取得书面许可。见 [`ASSETS.md`](ASSETS.md)。
+
 ## 六、本项目与 Mojang / Microsoft 无关联
 
 Minecraft 及其材质版权归 Mojang / Microsoft 所有。
