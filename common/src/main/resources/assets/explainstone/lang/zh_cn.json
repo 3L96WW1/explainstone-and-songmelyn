@@ -70,5 +70,6 @@
   "message.explainstone.voice.title": "特朗谱",
   "message.explainstone.voice.unavailable": "服务器没有启用语音（可能是服务端没装这个模组或版本不匹配）",
   "message.explainstone.voice.no_device": "找不到可用的麦克风",
-  "message.explainstone.voice.encoder_failed": "音频编码器初始化失败"
+  "message.explainstone.voice.encoder_failed": "音频编码器初始化失败",
+  "screen.explainstone.mode.loop": "循环"
 }

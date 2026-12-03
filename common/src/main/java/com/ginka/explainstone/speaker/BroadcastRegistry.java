@@ -167,8 +167,21 @@ public final class BroadcastRegistry {
                         int candidate = level.getRandom().nextInt(entry.tracks().size() - 1);
                         yield candidate >= entry.index() ? candidate + 1 : candidate;
                     }
-                    case SEQUENCE -> (entry.index() + 1) % entry.tracks().size();
+                    case LOOP -> (entry.index() + 1) % entry.tracks().size();
+                    case SEQUENCE -> entry.index() + 1 < entry.tracks().size() ? entry.index() + 1 : -1;
                 };
+                if (next < 0) {
+                    map.remove(pos);
+                    for (ServerPlayer player : level.players()) {
+                        send(player, entry.channel(), null, level);
+                    }
+                    BlockState stopState = level.getBlockState(pos);
+                    if (stopState.getBlock() instanceof BroadcastTransmitterBlock
+                            && stopState.getValue(BroadcastTransmitterBlock.PLAYING)) {
+                        level.setBlock(pos, stopState.setValue(BroadcastTransmitterBlock.PLAYING, false), 3);
+                    }
+                    continue;
+                }
                 Entry updated = new Entry(entry.channel(), entry.tracks(), next, entry.mode(), entry.range(),
                         entry.session(), level.getGameTime());
                 map.put(pos, updated);

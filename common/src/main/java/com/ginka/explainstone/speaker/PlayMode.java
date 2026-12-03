@@ -13,6 +13,7 @@ import net.minecraft.util.StringRepresentable;
 
 public enum PlayMode implements StringRepresentable {
     SEQUENCE("sequence", "顺序"),
+    LOOP("loop", "循环"),
     REPEAT_ONE("repeat_one", "单曲"),
     SHUFFLE("shuffle", "随机");
 
