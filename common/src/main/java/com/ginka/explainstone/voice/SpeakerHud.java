@@ -25,6 +25,7 @@ import java.util.UUID;
  * 两个加载器各自把 {@link #extract} 注册到自己的 HUD 层里。
  */
 public final class SpeakerHud {
+    private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger("explainstone-hud");
     private static final Map<UUID, Boolean> SPEAKING = new HashMap<>();
     /** 说话图标从响起时开始计时，用来做呼吸动画。 */
     private static final Map<UUID, Long> SINCE = new HashMap<>();
@@ -60,6 +61,15 @@ public final class SpeakerHud {
      * 画在左下角。{@code mine} 是当前玩家自己的 UUID，用于区分「我」和「别人」的图标。
      */
     public static void extract(GuiGraphicsExtractor context, DeltaTracker delta) {
+        try {
+            draw(context);
+        } catch (RuntimeException error) {
+            // HUD 每帧都跑，这里出问题不该让整个游戏崩掉喵
+            LOGGER.warn("SpeakerHud 绘制失败", error);
+        }
+    }
+
+    private static void draw(GuiGraphicsExtractor context) {
         Minecraft client = Minecraft.getInstance();
         LocalPlayer self = client.player;
         if (self == null) {

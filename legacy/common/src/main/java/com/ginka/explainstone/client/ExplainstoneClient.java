@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.Block;
 
 /** Common client hooks; loader entrypoints wire them to their own events. */
 public final class ExplainstoneClient {
+    private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger("explainstone-client");
     private ExplainstoneClient() {
     }
 
@@ -41,8 +42,17 @@ public final class ExplainstoneClient {
     }
 
     public static void tick(Minecraft client) {
-        SpeakerAudio.tick(client);
-        TrumpetAudio.tick(client);
+        // 第三方模组改了 SoundEngine / 渲染管线时，别让我们的每帧逻辑把游戏带崩喵
+        try {
+            SpeakerAudio.tick(client);
+        } catch (RuntimeException error) {
+            LOGGER.warn("SpeakerAudio.tick 失败", error);
+        }
+        try {
+            TrumpetAudio.tick(client);
+        } catch (RuntimeException error) {
+            LOGGER.warn("TrumpetAudio.tick 失败", error);
+        }
     }
 
     public static void stopping(Minecraft client) {
