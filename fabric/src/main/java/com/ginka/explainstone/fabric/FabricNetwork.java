@@ -37,6 +37,16 @@ public final class FabricNetwork implements Network {
                     SpeakerPayloads.RequestAudio payload = SpeakerPayloads.RequestAudio.read(buffer);
                     server.execute(() -> SpeakerNetworking.handleRequest(player, payload));
                 });
+        ServerPlayNetworking.registerGlobalReceiver(SpeakerPayloads.Channel.IMPORT_QUERY.id(),
+                (server, player, handler, buffer, sender) -> {
+                    SpeakerPayloads.ImportQuery payload = SpeakerPayloads.ImportQuery.read(buffer);
+                    server.execute(() -> SpeakerNetworking.handleImportQuery(player, payload));
+                });
+        ServerPlayNetworking.registerGlobalReceiver(SpeakerPayloads.Channel.CANCEL.id(),
+                (server, player, handler, buffer, sender) -> {
+                    SpeakerPayloads.CancelAudio payload = SpeakerPayloads.CancelAudio.read(buffer);
+                    server.execute(() -> SpeakerNetworking.handleCancel(player, payload));
+                });
         ServerPlayNetworking.registerGlobalReceiver(SpeakerPayloads.Channel.RESYNC.id(),
                 (server, player, handler, buffer, sender) -> {
                     SpeakerPayloads.Resync.read(buffer);
@@ -44,6 +54,14 @@ public final class FabricNetwork implements Network {
                 });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
                 server.execute(() -> SpeakerNetworking.onJoin(handler.getPlayer())));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
+                server.execute(() -> SpeakerNetworking.onDisconnect(handler.getPlayer())));
+        // 每 tick 按预算推进下发队列：老实现把整首歌塞进同一 tick，会顶住主线程
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(
+                server -> SpeakerNetworking.tick(server));
+        // 把旧版本存在存档里的音频搬到 config 下，否则老存档的歌会"消失"
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(
+                com.ginka.explainstone.speaker.ServerAudioStore::migrateLegacy);
     }
 
     @Override

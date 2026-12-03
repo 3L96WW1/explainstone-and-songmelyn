@@ -29,24 +29,84 @@ import java.util.Map;
 public final class SpeakerAudioCache {
     private static final Logger LOGGER = LoggerFactory.getLogger("explainstone-audio");
     private static final Map<String, Pending> PENDING = new HashMap<>();
+    /** 等待服务端答复的导入请求，key 是 sha1。 */
+    private static final Map<String, PendingImport> IMPORTS = new HashMap<>();
 
     private SpeakerAudioCache() {
     }
 
+    /** 服务端先发元信息：拿到总分片数才能分配缓冲。 */
+    public static void onAudioMeta(SpeakerPayloads.AudioMeta payload) {
+        if (payload.total() <= 0) {
+            return;
+        }
+        Pending existing = PENDING.get(payload.sha1());
+        if (existing == null) {
+            PENDING.put(payload.sha1(), new Pending(payload.total()));
+            return;
+        }
+        // meta 丢失时先按「总数未知」收着，现在补上真实总数，已收到的分片带过来
+        if (existing.total == Integer.MAX_VALUE) {
+            Pending rebuilt = new Pending(payload.total());
+            rebuilt.parts.putAll(existing.parts);
+            rebuilt.received = existing.received;
+            rebuilt.size = existing.size;
+            PENDING.put(payload.sha1(), rebuilt);
+            if (rebuilt.isComplete()) {
+                finish(payload.sha1(), rebuilt);
+            }
+        }
+    }
+
     public static void onAudioChunk(SpeakerPayloads.AudioChunk payload) {
-        Pending pending = PENDING.computeIfAbsent(payload.sha1(), k -> new Pending(payload.total()));
+        Pending pending = PENDING.get(payload.sha1());
+        if (pending == null) {
+            // 元信息丢了（比如重连时只收到尾巴），先按「未知总数」收着，等 meta 到了再校验
+            pending = new Pending(Integer.MAX_VALUE);
+            PENDING.put(payload.sha1(), pending);
+        }
         pending.put(payload.index(), payload.data());
         if (pending.isComplete()) {
-            PENDING.remove(payload.sha1());
-            AudioSources.saveLocal(payload.sha1(), pending.bytes());
-            SpeakerAudio.onAudioReceived(payload.sha1());
+            finish(payload.sha1(), pending);
         }
+    }
+
+    private static void finish(String sha1, Pending pending) {
+        PENDING.remove(sha1);
+        AudioSources.saveLocal(sha1, pending.assemble());
+        SpeakerAudio.onAudioReceived(sha1);
     }
 
     public static void onBroadcast(SpeakerPayloads.Broadcast payload) {
         SpeakerAudio.onBroadcast(payload);
     }
 
+    /** 断点续传用：已经收到多少个分片。 */
+    public static int receivedChunks(String sha1) {
+        Pending pending = PENDING.get(sha1);
+        return pending == null ? 0 : pending.received;
+    }
+
+    public static void onImportReply(SpeakerPayloads.ImportReply payload) {
+        PendingImport pending = IMPORTS.remove(payload.sha1());
+        if (pending == null) {
+            return;
+        }
+        if (payload.fromChunk() >= pending.total) {
+            // 服务端已有这份数据，一块都不用传
+            message(Minecraft.getInstance(),
+                    Component.translatable("message.explainstone.import.ok", pending.label));
+            return;
+        }
+        upload(pending, payload.fromChunk());
+    }
+
+    /**
+     * 导入一个本地文件。
+     *
+     * <p>先算 sha1 问服务端有没有；有就直接挂到方块上，省掉整份上传。
+     * 同一首歌导入十次，只有第一次真的走网络。
+     */
     public static void importFile(Minecraft client, BlockPos pos, Path path) {
         try {
             long size = Files.size(path);
@@ -64,20 +124,44 @@ public final class SpeakerAudioCache {
             if (label.toLowerCase().endsWith(".ogg")) {
                 label = label.substring(0, label.length() - 4);
             }
-            AudioSources.saveLocal(sha1, bytes);
-
-            int total = (bytes.length + SpeakerPayloads.CHUNK_SIZE - 1) / SpeakerPayloads.CHUNK_SIZE;
-            for (int i = 0; i < total; i++) {
-                int from = i * SpeakerPayloads.CHUNK_SIZE;
-                int len = Math.min(SpeakerPayloads.CHUNK_SIZE, bytes.length - from);
-                byte[] part = new byte[len];
-                System.arraycopy(bytes, from, part, 0, len);
-                Explainstone.network().sendToServer(new SpeakerPayloads.ImportChunk(pos, label, sha1, i, total, part));
+            // 本地已有就不用再存一遍
+            if (!AudioSources.hasLocal(sha1)) {
+                AudioSources.saveLocal(sha1, bytes);
             }
-            message(client, Component.translatable("message.explainstone.import.ok", label));
+            int total = (bytes.length + SpeakerPayloads.CHUNK_SIZE - 1) / SpeakerPayloads.CHUNK_SIZE;
+            IMPORTS.put(sha1, new PendingImport(pos, label, sha1, bytes, total));
+            Explainstone.network().sendToServer(new SpeakerPayloads.ImportQuery(pos, label, sha1, total));
         } catch (IOException e) {
             message(client, Component.translatable("message.explainstone.import.read_failed", String.valueOf(e.getMessage())));
             LOGGER.warn("导入音频失败", e);
+        }
+    }
+
+    private static void upload(PendingImport pending, int fromChunk) {
+        int start = Math.max(0, Math.min(pending.total - 1, fromChunk));
+        for (int i = start; i < pending.total; i++) {
+            int from = i * SpeakerPayloads.CHUNK_SIZE;
+            int len = Math.min(SpeakerPayloads.CHUNK_SIZE, pending.bytes.length - from);
+            byte[] part = new byte[len];
+            System.arraycopy(pending.bytes, from, part, 0, len);
+            Explainstone.network().sendToServer(
+                    new SpeakerPayloads.ImportChunk(pending.pos, pending.label, pending.sha1, i, pending.total, part));
+        }
+    }
+
+    private static final class PendingImport {
+        private final BlockPos pos;
+        private final String label;
+        private final String sha1;
+        private final byte[] bytes;
+        private final int total;
+
+        private PendingImport(BlockPos pos, String label, String sha1, byte[] bytes, int total) {
+            this.pos = pos;
+            this.label = label;
+            this.sha1 = sha1;
+            this.bytes = bytes;
+            this.total = total;
         }
     }
 
@@ -107,25 +191,34 @@ public final class SpeakerAudioCache {
     }
 
     private static final class Pending {
+        private final int total;
         private final byte[][] chunks;
+        private final Map<Integer, byte[]> parts = new HashMap<>();
         private int received;
+        private int size;
 
         private Pending(int total) {
-            this.chunks = new byte[Math.max(1, total)][];
+            this.total = total;
+            this.chunks = new byte[total == Integer.MAX_VALUE ? 4096 : Math.max(1, total)][];
         }
 
         private void put(int index, byte[] data) {
             if (index >= 0 && index < this.chunks.length && this.chunks[index] == null) {
                 this.chunks[index] = data;
+                this.parts.put(index, data);
+                this.size += data.length;
                 this.received++;
             }
         }
 
         private boolean isComplete() {
-            return this.received >= this.chunks.length;
+            if (this.total == Integer.MAX_VALUE) {
+                return false;   // 总数未知，等 AudioMeta 补齐
+            }
+            return this.received >= this.total;
         }
 
-        private byte[] bytes() {
+        private byte[] assemble() {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             for (byte[] chunk : this.chunks) {
                 if (chunk != null) {

@@ -103,6 +103,10 @@ public final class AudioSources {
         return cacheDir().resolve(sha1 + ".ogg");
     }
 
+    public static boolean hasLocal(String sha1) {
+        return Files.isRegularFile(cacheFile(sha1));
+    }
+
     public static boolean hasLocal(Track track) {
         return track.isFile() && Files.isRegularFile(cacheFile(track.sha1()));
     }

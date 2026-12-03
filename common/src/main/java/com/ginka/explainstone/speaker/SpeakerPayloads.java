@@ -36,7 +36,11 @@ public final class SpeakerPayloads {
         REQUEST("speaker_request"),
         RESYNC("speaker_resync"),
         AUDIO("speaker_audio"),
-        BROADCAST("speaker_broadcast");
+        BROADCAST("speaker_broadcast"),
+        IMPORT_QUERY("speaker_import_query"),
+        IMPORT_REPLY("speaker_import_reply"),
+        AUDIO_META("speaker_audio_meta"),
+        CANCEL("speaker_cancel");
 
         private final ResourceLocation id;
 
@@ -99,7 +103,8 @@ public final class SpeakerPayloads {
         }
     }
 
-    public record RequestAudio(String sha1) implements Packet {
+    /** 请求音频；{@code fromChunk} 是客户端已有的下一个分片号，用于断点续传。 */
+    public record RequestAudio(String sha1, int fromChunk) implements Packet {
         @Override
         public Channel type() {
             return Channel.REQUEST;
@@ -108,10 +113,11 @@ public final class SpeakerPayloads {
         @Override
         public void write(FriendlyByteBuf buffer) {
             buffer.writeUtf(this.sha1);
+            buffer.writeVarInt(this.fromChunk);
         }
 
         public static RequestAudio read(FriendlyByteBuf buffer) {
-            return new RequestAudio(buffer.readUtf());
+            return new RequestAudio(buffer.readUtf(), buffer.readVarInt());
         }
     }
 
@@ -154,8 +160,8 @@ public final class SpeakerPayloads {
         }
     }
 
-    public record AudioChunk(String sha1, String label, int index, int total, byte[] data)
-            implements Packet {
+    /** 一个音频分片。总量与时长由 {@link AudioMeta} 先告知，这里只带序号，包体更小。 */
+    public record AudioChunk(String sha1, int index, byte[] data) implements Packet {
         @Override
         public Channel type() {
             return Channel.AUDIO;
@@ -164,15 +170,90 @@ public final class SpeakerPayloads {
         @Override
         public void write(FriendlyByteBuf buffer) {
             buffer.writeUtf(this.sha1);
-            buffer.writeUtf(this.label);
             buffer.writeVarInt(this.index);
-            buffer.writeVarInt(this.total);
             buffer.writeByteArray(this.data);
         }
 
         public static AudioChunk read(FriendlyByteBuf buffer) {
-            return new AudioChunk(buffer.readUtf(), buffer.readUtf(), buffer.readVarInt(),
-                    buffer.readVarInt(), buffer.readByteArray());
+            return new AudioChunk(buffer.readUtf(), buffer.readVarInt(), buffer.readByteArray());
+        }
+    }
+
+    /** 下发前的元信息：总分片数、字节数、时长（秒）。 */
+    public record AudioMeta(String sha1, int total, int bytes, int seconds) implements Packet {
+        @Override
+        public Channel type() {
+            return Channel.AUDIO_META;
+        }
+
+        @Override
+        public void write(FriendlyByteBuf buffer) {
+            buffer.writeUtf(this.sha1);
+            buffer.writeVarInt(this.total);
+            buffer.writeVarInt(this.bytes);
+            buffer.writeVarInt(this.seconds);
+        }
+
+        public static AudioMeta read(FriendlyByteBuf buffer) {
+            return new AudioMeta(buffer.readUtf(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt());
+        }
+    }
+
+    /**
+     * 导入前先问一句服务端有没有这份数据（按 sha1）。
+     * 服务端已有就不用再传，省掉整首歌的上传流量。
+     */
+    public record ImportQuery(BlockPos pos, String label, String sha1, int total) implements Packet {
+        @Override
+        public Channel type() {
+            return Channel.IMPORT_QUERY;
+        }
+
+        @Override
+        public void write(FriendlyByteBuf buffer) {
+            buffer.writeBlockPos(this.pos);
+            buffer.writeUtf(this.label);
+            buffer.writeUtf(this.sha1);
+            buffer.writeVarInt(this.total);
+        }
+
+        public static ImportQuery read(FriendlyByteBuf buffer) {
+            return new ImportQuery(buffer.readBlockPos(), buffer.readUtf(), buffer.readUtf(), buffer.readVarInt());
+        }
+    }
+
+    /** 服务端回答：已经有（fromChunk = total，表示不用传）还是从第几片开始传。 */
+    public record ImportReply(String sha1, int fromChunk) implements Packet {
+        @Override
+        public Channel type() {
+            return Channel.IMPORT_REPLY;
+        }
+
+        @Override
+        public void write(FriendlyByteBuf buffer) {
+            buffer.writeUtf(this.sha1);
+            buffer.writeVarInt(this.fromChunk);
+        }
+
+        public static ImportReply read(FriendlyByteBuf buffer) {
+            return new ImportReply(buffer.readUtf(), buffer.readVarInt());
+        }
+    }
+
+    /** 停播/切歌时告诉服务端别再发了。 */
+    public record CancelAudio(String sha1) implements Packet {
+        @Override
+        public Channel type() {
+            return Channel.CANCEL;
+        }
+
+        @Override
+        public void write(FriendlyByteBuf buffer) {
+            buffer.writeUtf(this.sha1);
+        }
+
+        public static CancelAudio read(FriendlyByteBuf buffer) {
+            return new CancelAudio(buffer.readUtf());
         }
     }
 }

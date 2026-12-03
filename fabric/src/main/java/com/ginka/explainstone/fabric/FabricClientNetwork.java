@@ -20,6 +20,16 @@ public final class FabricClientNetwork implements Network {
                     SpeakerPayloads.AudioChunk payload = SpeakerPayloads.AudioChunk.read(buffer);
                     client.execute(() -> SpeakerAudioCache.onAudioChunk(payload));
                 });
+        ClientPlayNetworking.registerGlobalReceiver(SpeakerPayloads.Channel.AUDIO_META.id(),
+                (client, handler, buffer, sender) -> {
+                    SpeakerPayloads.AudioMeta payload = SpeakerPayloads.AudioMeta.read(buffer);
+                    client.execute(() -> SpeakerAudioCache.onAudioMeta(payload));
+                });
+        ClientPlayNetworking.registerGlobalReceiver(SpeakerPayloads.Channel.IMPORT_REPLY.id(),
+                (client, handler, buffer, sender) -> {
+                    SpeakerPayloads.ImportReply payload = SpeakerPayloads.ImportReply.read(buffer);
+                    client.execute(() -> SpeakerAudioCache.onImportReply(payload));
+                });
         ClientPlayNetworking.registerGlobalReceiver(SpeakerPayloads.Channel.BROADCAST.id(),
                 (client, handler, buffer, sender) -> {
                     SpeakerPayloads.Broadcast payload = SpeakerPayloads.Broadcast.read(buffer);

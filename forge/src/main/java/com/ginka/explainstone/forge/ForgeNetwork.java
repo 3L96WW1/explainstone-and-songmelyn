@@ -46,6 +46,8 @@ public final class ForgeNetwork implements Network {
                 case ACTION -> SpeakerNetworking.handleAction(player, SpeakerPayloads.Action.read(buffer));
                 case IMPORT -> SpeakerNetworking.handleImport(player, SpeakerPayloads.ImportChunk.read(buffer));
                 case REQUEST -> SpeakerNetworking.handleRequest(player, SpeakerPayloads.RequestAudio.read(buffer));
+                case IMPORT_QUERY -> SpeakerNetworking.handleImportQuery(player, SpeakerPayloads.ImportQuery.read(buffer));
+                case CANCEL -> SpeakerNetworking.handleCancel(player, SpeakerPayloads.CancelAudio.read(buffer));
                 case RESYNC -> {
                     SpeakerPayloads.Resync.read(buffer);
                     SpeakerNetworking.onJoin(player);
@@ -57,6 +59,8 @@ public final class ForgeNetwork implements Network {
             switch (channel) {
                 case AUDIO -> SpeakerAudioCache.onAudioChunk(SpeakerPayloads.AudioChunk.read(buffer));
                 case BROADCAST -> SpeakerAudioCache.onBroadcast(SpeakerPayloads.Broadcast.read(buffer));
+                case AUDIO_META -> SpeakerAudioCache.onAudioMeta(SpeakerPayloads.AudioMeta.read(buffer));
+                case IMPORT_REPLY -> SpeakerAudioCache.onImportReply(SpeakerPayloads.ImportReply.read(buffer));
                 default -> {
                 }
             }

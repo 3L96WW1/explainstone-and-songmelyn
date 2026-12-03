@@ -48,4 +48,28 @@ public final class ExplainstoneForge {
             }
         }
     }
+
+    /** 运行时事件：每 tick 推进下发队列、断线清理。 */
+    @Mod.EventBusSubscriber(modid = Explainstone.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+    public static final class GameEvents {
+        @SubscribeEvent
+        public static void onServerTick(net.minecraftforge.event.TickEvent.ServerTickEvent event) {
+            if (event.phase == net.minecraftforge.event.TickEvent.Phase.END) {
+                com.ginka.explainstone.speaker.SpeakerNetworking.tick(
+                        net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer());
+            }
+        }
+
+        @SubscribeEvent
+        public static void onServerStarted(net.minecraftforge.event.server.ServerStartedEvent event) {
+            com.ginka.explainstone.speaker.ServerAudioStore.migrateLegacy(event.getServer());
+        }
+
+        @SubscribeEvent
+        public static void onLogout(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
+            if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) {
+                com.ginka.explainstone.speaker.SpeakerNetworking.onDisconnect(player);
+            }
+        }
+    }
 }

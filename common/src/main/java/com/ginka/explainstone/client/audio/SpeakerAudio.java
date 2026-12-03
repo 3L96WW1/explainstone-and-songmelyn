@@ -260,6 +260,10 @@ public final class SpeakerAudio {
         if (active != null) {
             active.sound.stop();
             Minecraft.getInstance().getSoundManager().stop(active.sound);
+            if (!AudioSources.hasLocal(active.track)) {
+                // 还没下完就停播了，告诉服务端别再发剩下的分片
+                cancelAudio(active.track);
+            }
         }
     }
 
@@ -268,6 +272,9 @@ public final class SpeakerAudio {
         for (Active active : ACTIVE.values()) {
             active.sound.stop();
             soundManager.stop(active.sound);
+            if (!AudioSources.hasLocal(active.track)) {
+                cancelAudio(active.track);
+            }
         }
         ACTIVE.clear();
     }
@@ -342,16 +349,41 @@ public final class SpeakerAudio {
         return state.getBlock() instanceof SpeakerBlock && state.getValue(SpeakerBlock.PLAYING);
     }
 
+    /**
+     * 请求曲目音频。
+     *
+     * <p>老实现收到文件后就把标记删掉，于是同一首歌每次重播都会再下一整遍。
+     * 现在本地已有文件就直接不发请求，标记只表示「正在传输中」；
+     * 并且带上已收到的分片数，支持断点续传。
+     */
     private static void requestAudio(Track track) {
         if (!track.isFile()) {
             return;
         }
         String sha1 = track.sha1();
+        if (AudioSources.hasLocal(sha1)) {
+            return;
+        }
         if (!REQUESTED.add(sha1)) {
             return;
         }
         if (Explainstone.network().canSendToServer(SpeakerPayloads.Channel.REQUEST)) {
-            Explainstone.network().sendToServer(new SpeakerPayloads.RequestAudio(sha1));
+            int fromChunk = SpeakerAudioCache.receivedChunks(sha1);
+            Explainstone.network().sendToServer(new SpeakerPayloads.RequestAudio(sha1, fromChunk));
+        }
+    }
+
+    /** 停播/切歌时告诉服务端别再发了，省掉剩余流量。 */
+    public static void cancelAudio(Track track) {
+        if (track == null || !track.isFile()) {
+            return;
+        }
+        REQUESTED.remove(track.sha1());
+        if (AudioSources.hasLocal(track.sha1())) {
+            return;
+        }
+        if (Explainstone.network().canSendToServer(SpeakerPayloads.Channel.CANCEL)) {
+            Explainstone.network().sendToServer(new SpeakerPayloads.CancelAudio(track.sha1()));
         }
     }
 
