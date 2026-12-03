@@ -56,6 +56,13 @@ public abstract class SpeakerSoundInstance extends AbstractSoundInstance impleme
         this.volume = (range / 16.0f) * (Math.max(0, Math.min(100, volumePercent)) / 100.0f);
     }
 
+    /** 让声音跟着移动的声源走（特朗谱拿在手上时要跟着玩家）。 */
+    public final void moveTo(double x, double y, double z) {
+        this.x = x;
+        this.y = y;
+        this.z = z;
+    }
+
     public final Track track() {
         return this.track;
     }

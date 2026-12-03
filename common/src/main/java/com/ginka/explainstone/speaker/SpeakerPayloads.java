@@ -40,7 +40,17 @@ public final class SpeakerPayloads {
         IMPORT_QUERY("speaker_import_query"),
         IMPORT_REPLY("speaker_import_reply"),
         AUDIO_META("speaker_audio_meta"),
-        CANCEL("speaker_cancel");
+        CANCEL("speaker_cancel"),
+        // 特朗谱（手持喇叭）
+        TRUMPET_ACTION("trumpet_action"),
+        TRUMPET_IMPORT_QUERY("trumpet_import_query"),
+        TRUMPET_IMPORT_CHUNK("trumpet_import_chunk"),
+        TRUMPET_PLAY("trumpet_play"),
+        TRUMPET_STATE("trumpet_state"),
+        // 语音
+        VOICE_CHUNK("voice_chunk"),
+        VOICE_FRAME("voice_frame"),
+        VOICE_SPEAKING("voice_speaking");
 
         private final ResourceLocation id;
 

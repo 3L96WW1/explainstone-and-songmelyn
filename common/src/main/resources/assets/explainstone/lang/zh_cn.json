@@ -61,5 +61,14 @@
   "message.explainstone.broadcast.no_permission": "只有 OP 才能开始广播",
   "message.explainstone.audio.too_big": "这条音频解码后过大，已跳过播放",
   "block.explainstone.advanced_broadcast_transmitter": "高级广播发信器",
-  "screen.explainstone.title.advanced_transmitter": "高级广播发信器"
+  "screen.explainstone.title.advanced_transmitter": "高级广播发信器",
+  "item.explainstone.trumpet": "特朗谱",
+  "screen.explainstone.title.trumpet": "特朗谱",
+  "tooltip.explainstone.trumpet.channel": "频道 %s",
+  "tooltip.explainstone.trumpet.volume": "音量 %s%%",
+  "tooltip.explainstone.trumpet.hold_to_talk": "手持时按住 CapsLock 说话",
+  "message.explainstone.voice.title": "特朗谱",
+  "message.explainstone.voice.unavailable": "服务器没有启用语音（可能是服务端没装这个模组或版本不匹配）",
+  "message.explainstone.voice.no_device": "找不到可用的麦克风",
+  "message.explainstone.voice.encoder_failed": "音频编码器初始化失败"
 }

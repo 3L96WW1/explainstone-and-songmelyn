@@ -61,5 +61,14 @@
   "message.explainstone.broadcast.no_permission": "Only operators can start broadcasting",
   "message.explainstone.audio.too_big": "This track is too large after decoding and was skipped",
   "block.explainstone.advanced_broadcast_transmitter": "Advanced Broadcast Transmitter",
-  "screen.explainstone.title.advanced_transmitter": "Advanced Broadcast Transmitter"
+  "screen.explainstone.title.advanced_transmitter": "Advanced Broadcast Transmitter",
+  "item.explainstone.trumpet": "Trumpet",
+  "screen.explainstone.title.trumpet": "Trumpet",
+  "tooltip.explainstone.trumpet.channel": "Channel %s",
+  "tooltip.explainstone.trumpet.volume": "Volume %s%%",
+  "tooltip.explainstone.trumpet.hold_to_talk": "Hold CapsLock while held to talk",
+  "message.explainstone.voice.title": "Trumpet",
+  "message.explainstone.voice.unavailable": "Voice is not available on this server (mod missing or version mismatch)",
+  "message.explainstone.voice.no_device": "No usable microphone found",
+  "message.explainstone.voice.encoder_failed": "Failed to initialise the audio encoder"
 }
