@@ -17,6 +17,12 @@ public final class ExplainstoneFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         SpeakerAudio.setSoundFactory(FabricSpeakerSound::new);
+        com.ginka.explainstone.voice.VoiceManager.setSoundFactory(FabricVoiceSound::new);
+        com.ginka.explainstone.client.VoiceClientHooks.init();
+        net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.registerKeyBinding(
+                com.ginka.explainstone.voice.VoiceKeybinds.mapping());
+        net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback.EVENT.register(
+                (guiGraphics, tickDelta) -> com.ginka.explainstone.voice.SpeakerHud.extract(guiGraphics));
         FabricNetwork.setClientDelegate(new FabricClientNetwork());
         ExplainstoneClient.init();
         FabricClientNetwork.register();
