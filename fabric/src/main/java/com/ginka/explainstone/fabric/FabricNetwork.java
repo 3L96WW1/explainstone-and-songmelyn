@@ -58,7 +58,10 @@ public final class FabricNetwork implements Network {
                 server.execute(() -> SpeakerNetworking.onDisconnect(handler.getPlayer())));
         // 每 tick 按预算推进下发队列：老实现把整首歌塞进同一 tick，会顶住主线程
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(
-                server -> SpeakerNetworking.tick(server));
+                server -> {
+                    SpeakerNetworking.tick(server);
+                    com.ginka.explainstone.speaker.BroadcastRegistry.tick(server);
+                });
         // 把旧版本存在存档里的音频搬到 config 下，否则老存档的歌会"消失"
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(
                 com.ginka.explainstone.speaker.ServerAudioStore::migrateLegacy);

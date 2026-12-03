@@ -55,8 +55,9 @@ public final class ExplainstoneForge {
         @SubscribeEvent
         public static void onServerTick(net.minecraftforge.event.TickEvent.ServerTickEvent event) {
             if (event.phase == net.minecraftforge.event.TickEvent.Phase.END) {
-                com.ginka.explainstone.speaker.SpeakerNetworking.tick(
-                        net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer());
+                var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+                com.ginka.explainstone.speaker.SpeakerNetworking.tick(server);
+                com.ginka.explainstone.speaker.BroadcastRegistry.tick(server);
             }
         }
 
