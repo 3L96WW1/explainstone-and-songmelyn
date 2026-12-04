@@ -1,33 +1,33 @@
 {
   "variants": {
     "facing=north,broadcasting=false": {
-      "model": "explainstone:block/advanced_broadcast_transmitter"
+      "model": "explainstone:block/advanced_broadcast_transmitter_idle"
     },
     "facing=north,broadcasting=true": {
-      "model": "explainstone:block/advanced_broadcast_transmitter"
+      "model": "explainstone:block/advanced_broadcast_transmitter_active"
     },
     "facing=east,broadcasting=false": {
-      "model": "explainstone:block/advanced_broadcast_transmitter",
+      "model": "explainstone:block/advanced_broadcast_transmitter_idle",
       "y": 90
     },
     "facing=east,broadcasting=true": {
-      "model": "explainstone:block/advanced_broadcast_transmitter",
+      "model": "explainstone:block/advanced_broadcast_transmitter_active",
       "y": 90
     },
     "facing=south,broadcasting=false": {
-      "model": "explainstone:block/advanced_broadcast_transmitter",
+      "model": "explainstone:block/advanced_broadcast_transmitter_idle",
       "y": 180
     },
     "facing=south,broadcasting=true": {
-      "model": "explainstone:block/advanced_broadcast_transmitter",
+      "model": "explainstone:block/advanced_broadcast_transmitter_active",
       "y": 180
     },
     "facing=west,broadcasting=false": {
-      "model": "explainstone:block/advanced_broadcast_transmitter",
+      "model": "explainstone:block/advanced_broadcast_transmitter_idle",
       "y": 270
     },
     "facing=west,broadcasting=true": {
-      "model": "explainstone:block/advanced_broadcast_transmitter",
+      "model": "explainstone:block/advanced_broadcast_transmitter_active",
       "y": 270
     }
   }
