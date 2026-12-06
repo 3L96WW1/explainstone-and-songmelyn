@@ -1,0 +1,11 @@
+{
+  "speaker_music": {
+    "category": "record",
+    "sounds": [
+      {
+        "name": "explainstone:silence",
+        "stream": true
+      }
+    ]
+  }
+}
