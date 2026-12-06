@@ -1,35 +1,29 @@
-## Explainstone and Songmelyn 1.1.0-beta+1.20.1
+## Explainstone and Songmelyn 2.0.1
 
-**Minecraft 1.20.1 · Java 17**
+Minecraft **1.20.1** / **1.21–1.21.1** / **26.1–26.2** · Fabric + NeoForge + Forge
 
-- **Fabric:** Fabric Loader ≥ 0.16.9 + Fabric API
-- **Forge:** Forge 47.4.28+
+### 修复
+- **26.x 配方全部失效**：材料格式改为新版字符串写法（`"minecraft:iron_ingot"`），10 个配方恢复可用
+- **26.x 界面没有文字**：文字颜色补上 alpha 通道（26.x 按 ARGB 解析，缺 alpha 会完全透明）
+- **26.x 方块物品紫黑方块**：物品模型改用新版 `assets/<ns>/items/` 定义
+- **NeoForge 独立服务端无法连接**：S2C 数据包改在两端公共网络类注册
+- **1.20.1 配方/战利品/成就全部未加载**：数据目录改回复数并修正 `result` 格式
+- **1.20.1 音频播完不续播**：接上 EOF 跟踪
+- **发信器屏幕贴图**：待机 `STANDBY` 绿字绿点、广播中 `BROADCASTING` 红字红点
 
-> Fabric 与 Forge 使用两个独立 jar，请不要同时安装到同一个实例。
+### 优化
+- 音频流量：客户端本地缓存命中不再请求、断点续传、取消下发、服务端每 tick 48KB 限速
+- 随机模式改为确定性选曲，多端听到同一首
+- 原生文件选择器：Windows（PowerShell）、macOS（osascript）、Linux（zenity/kdialog）
+- 1.20.1 移除特朗谱与语音，jar 由 745KB 降至 269KB
 
-### New
+### 新增
+- 播放模式拆分：**顺序**（播完停止）/ **循环**（新增）/ 单曲 / 随机
+- 频率输入框左右 `−` `+` 按钮
+- 蹲下右键不再打开界面
 
-- **Forge 支持** — 新增 Forge 1.20.1 版本，Fabric 与 Forge 功能一致。
+### 已知问题
+- 收信端走出广播范围后仍会继续播放（需服务端心跳配合，后续版本修复）
 
-### Improved
-
-- **播放更流畅** — 重写音频播放管线，Ogg 改为流式读取，降低播放卡顿和内存占用。
-- 音频设备交由 Minecraft 原版声音系统统一管理，不再额外占用独立的 OpenAL 设备。
-
-### Compatibility
-
-- 支持 Minecraft **1.20.1**。
-- 原有存档、方块 id、播放列表和广播配置保持兼容。
-- Fabric 与 Forge 版本不能安装在同一个 `mods/` 目录中。
-
-### Known limitations
-
-- 仅支持 Minecraft **1.20.1**
-- 仅支持 Ogg Vorbis，不支持 mp3 / m4a / flac
-- 随机模式下各客户端独立随机
-- 方块被打掉后播放列表配置会丢失（带 NBT 的搬运工具可保留）
-- 文件选择框依赖 AWT，无图形环境时请使用 `config/explainstone/inbox/`
-
-### License
-
-Code: **MPL-2.0**. Assets © GINKA_3L96WW1; redistribution only as part of this mod.
+### 许可
+代码 MPL-2.0；素材保留所有权利（见 `ASSETS.md`）。
