@@ -426,6 +426,9 @@ public class SpeakerScreen extends Screen {
         super.extractRenderState(context, mouseX, mouseY, delta);
         // 26.2 用「层」排序：先切一层，保证我们的列表/进度条画在背景与控件之上喵
         context.nextStratum();
+        // TEXT-TEST: 对比两种重载哪种能画出来喵
+        context.text(this.font, "TEXT-TEST String", 12, 12, 0xFFFFFF00);
+        context.text(this.font, net.minecraft.network.chat.Component.literal("TEXT-TEST Component"), 12, 26, 0xFF00FFFF);
 
         SpeakerPanel be = this.panel();
         boolean transmitter = be.transmitter();
