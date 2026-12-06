@@ -7,15 +7,9 @@
     "mom"
   ],
   "key": {
-    "m": {
-      "item": "minecraft:stone"
-    },
-    "n": {
-      "item": "minecraft:note_block"
-    },
-    "o": {
-      "item": "minecraft:observer"
-    }
+    "m": "minecraft:stone",
+    "n": "minecraft:note_block",
+    "o": "minecraft:observer"
   },
   "result": {
     "id": "explainstone:stone_speaker_block",

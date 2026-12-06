@@ -7,21 +7,11 @@
     "iSi"
   ],
   "key": {
-    "t": {
-      "item": "minecraft:redstone_torch"
-    },
-    "L": {
-      "item": "minecraft:lever"
-    },
-    "i": {
-      "item": "minecraft:iron_ingot"
-    },
-    "R": {
-      "item": "minecraft:redstone"
-    },
-    "S": {
-      "item": "minecraft:stick"
-    }
+    "t": "minecraft:redstone_torch",
+    "L": "minecraft:lever",
+    "i": "minecraft:iron_ingot",
+    "R": "minecraft:redstone",
+    "S": "minecraft:stick"
   },
   "result": {
     "id": "explainstone:broadcast_transmitter",

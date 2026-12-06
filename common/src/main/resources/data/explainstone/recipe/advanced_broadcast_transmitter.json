@@ -7,24 +7,12 @@
     "rci"
   ],
   "key": {
-    "t": {
-      "item": "minecraft:redstone_torch"
-    },
-    "a": {
-      "item": "minecraft:amethyst_shard"
-    },
-    "i": {
-      "item": "minecraft:iron_ingot"
-    },
-    "o": {
-      "item": "minecraft:observer"
-    },
-    "r": {
-      "item": "minecraft:redstone"
-    },
-    "c": {
-      "item": "minecraft:comparator"
-    }
+    "t": "minecraft:redstone_torch",
+    "a": "minecraft:amethyst_shard",
+    "i": "minecraft:iron_ingot",
+    "o": "minecraft:observer",
+    "r": "minecraft:redstone",
+    "c": "minecraft:comparator"
   },
   "result": {
     "id": "explainstone:advanced_broadcast_transmitter",

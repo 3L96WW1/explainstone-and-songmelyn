@@ -7,15 +7,9 @@
     "mom"
   ],
   "key": {
-    "m": {
-      "item": "minecraft:diorite"
-    },
-    "n": {
-      "item": "minecraft:note_block"
-    },
-    "o": {
-      "item": "minecraft:observer"
-    }
+    "m": "minecraft:diorite",
+    "n": "minecraft:note_block",
+    "o": "minecraft:observer"
   },
   "result": {
     "id": "explainstone:diorite_speaker_block",

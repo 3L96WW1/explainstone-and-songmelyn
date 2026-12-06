@@ -7,18 +7,10 @@
     "lc "
   ],
   "key": {
-    "c": {
-      "item": "minecraft:copper_ingot"
-    },
-    "a": {
-      "item": "minecraft:amethyst_shard"
-    },
-    "n": {
-      "item": "minecraft:note_block"
-    },
-    "l": {
-      "item": "minecraft:leather"
-    }
+    "c": "minecraft:copper_ingot",
+    "a": "minecraft:amethyst_shard",
+    "n": "minecraft:note_block",
+    "l": "minecraft:leather"
   },
   "result": {
     "id": "explainstone:trumpet",

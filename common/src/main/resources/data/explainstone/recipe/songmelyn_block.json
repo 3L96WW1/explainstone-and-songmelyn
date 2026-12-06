@@ -7,15 +7,9 @@
     "mom"
   ],
   "key": {
-    "m": {
-      "item": "minecraft:white_wool"
-    },
-    "n": {
-      "item": "minecraft:note_block"
-    },
-    "o": {
-      "item": "minecraft:observer"
-    }
+    "m": "minecraft:white_wool",
+    "n": "minecraft:note_block",
+    "o": "minecraft:observer"
   },
   "result": {
     "id": "explainstone:songmelyn_block",
