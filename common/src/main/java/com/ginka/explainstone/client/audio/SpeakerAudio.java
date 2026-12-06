@@ -148,8 +148,7 @@ public final class SpeakerAudio {
 
             if (be.isReceiveMode()) {
                 BroadcastInfo info = BROADCASTS.get(be.getChannel());
-                // 超过 6 秒没收到心跳就当作信号已断（走出 512/1024 格后服务端不再推）喵
-                if (info == null || info.tracks().isEmpty() || clock - info.receivedClock() > 120L) {
+                if (info == null || info.tracks().isEmpty()) {
                     stop(pos);
                     continue;
                 }
