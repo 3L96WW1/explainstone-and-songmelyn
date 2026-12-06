@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "explainstone:block/broadcast_transmitter"
+    "model": "explainstone:block/broadcast_transmitter_idle"
   }
 }
