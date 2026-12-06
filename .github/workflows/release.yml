@@ -28,7 +28,7 @@ jobs:
         run: |
           mkdir -p dist
           cp fabric/build/libs/*.jar dist/ || true
-          cp neoforge/build/libs/*.jar dist/ || true
+          cp forge/build/libs/*.jar dist/ || true
           rm -f dist/*-sources.jar
           ls -l dist
       - name: create release
