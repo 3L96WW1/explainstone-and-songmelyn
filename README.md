@@ -1,6 +1,6 @@
 # Explainstone and Songmelyn · 讲解石与颂美铃
 
-> 当前测试版本：**2.0.0** — Minecraft **26.1–26.1.2 / 26.2**（Java 25）与 **1.21–1.21.1**（Java 21），Fabric + NeoForge
+> 当前测试版本：**2.0.1** — Minecraft **26.1–26.1.2 / 26.2**（Java 25）与 **1.21–1.21.1**（Java 21），Fabric + NeoForge
 
 [![build](https://github.com/3L96WW1/explainstone-and-songmelyn/actions/workflows/build.yml/badge.svg)](https://github.com/3L96WW1/explainstone-and-songmelyn/actions/workflows/build.yml)
 [![license](https://img.shields.io/badge/license-MPL--2.0-blue)](LICENSE)

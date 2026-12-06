@@ -41,7 +41,7 @@ include('neoforge')
 // single branch builds both with -PmcLine=26.1 / -PmcLine=26.2.
 def mcLines = [
 		'26.1': [
-				version                      : '2.0.0+26.1',
+				version                      : '2.0.1+26.1',
 				minecraft_version            : '26.1.2',
 				minecraft_version_range      : '[26.1,26.2)',
 				fabric_minecraft_version_range: '>=26.1 <26.2',
@@ -51,7 +51,7 @@ def mcLines = [
 				neoforge_loader_version_range: '[4,)',
 		],
 		'26.2': [
-				version                      : '2.0.0+26.2',
+				version                      : '2.0.1+26.2',
 				minecraft_version            : '26.2',
 				minecraft_version_range      : '[26.2,26.3)',
 				fabric_minecraft_version_range: '>=26.2 <26.3',
