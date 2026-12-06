@@ -420,9 +420,6 @@ public class SpeakerScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        // 临时调试：确认 26.2 下这个方法到底有没有被调用喵
-        org.slf4j.LoggerFactory.getLogger("explainstone-ui").info(
-                "[ui] extractRenderState panel={}", this.panel() == null ? "null" : "ok");
         super.extractRenderState(context, mouseX, mouseY, delta);
         // 26.2 用「层」排序：先切一层，保证我们的列表/进度条画在背景与控件之上喵
         context.nextStratum();
