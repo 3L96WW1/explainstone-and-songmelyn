@@ -187,7 +187,8 @@ public final class SpeakerAudio {
                             if (tracks.size() <= 1) {
                                 yield 0;
                             }
-                            int candidate = RANDOM.nextInt(tracks.size() - 1);
+                            // 用方块坐标+当前序号做种子，所有客户端选出同一首喵
+                            int candidate = shufflePick(pos, tracks.size(), active.index);
                             yield candidate >= active.index ? candidate + 1 : candidate;
                         }
                         case LOOP -> (active.index + 1) % tracks.size();
@@ -478,5 +479,15 @@ public final class SpeakerAudio {
                 iterator.remove();
             }
         }
+    }
+
+    /** 随机模式：确定性选曲，保证多端听到同一首喵 */
+    private static int shufflePick(BlockPos pos, int size, int current) {
+        if (size <= 1) {
+            return 0;
+        }
+        long seed = pos.asLong() * 0x9E3779B97F4A7C15L + current * 0xBF58476D1CE4E5B9L;
+        int candidate = (int) Math.floorMod(seed >>> 33, size - 1);
+        return candidate >= current ? candidate + 1 : candidate;
     }
 }
