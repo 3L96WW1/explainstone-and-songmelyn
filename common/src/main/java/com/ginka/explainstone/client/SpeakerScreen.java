@@ -426,9 +426,6 @@ public class SpeakerScreen extends Screen {
         super.extractRenderState(context, mouseX, mouseY, delta);
         // 26.2 用「层」排序：先切一层，保证我们的列表/进度条画在背景与控件之上喵
         context.nextStratum();
-        // TEXT-TEST: 对比两种重载哪种能画出来喵
-        context.text(this.font, "TEXT-TEST String", 12, 12, 0xFFFFFF00);
-        context.text(this.font, net.minecraft.network.chat.Component.literal("TEXT-TEST Component"), 12, 26, 0xFF00FFFF);
 
         SpeakerPanel be = this.panel();
         boolean transmitter = be.transmitter();
@@ -442,21 +439,21 @@ public class SpeakerScreen extends Screen {
             title = title.copy().append(Component.translatable(
                     transmitter ? "screen.explainstone.sending" : "screen.explainstone.playing"));
         }
-        context.centeredText(this.font, title, this.width / 2, this.titleY, 0xFFFFFF);
+        context.centeredText(this.font, title, this.width / 2, this.titleY, 0xFFFFFFFF);
 
         if (receive) {
             context.centeredText(this.font,
                     Component.translatable("screen.explainstone.receive.title"),
-                    this.width / 2, this.listTop + 10, 0x9BE8C8);
+                    this.width / 2, this.listTop + 10, 0xFF9BE8C8);
             context.centeredText(this.font,
                     Component.translatable("screen.explainstone.receive.hint"),
-                    this.width / 2, this.listTop + 26, 0x909090);
+                    this.width / 2, this.listTop + 26, 0xFF909090);
         } else {
             int maxScroll = Math.max(0, tracks.size() - this.listRows);
             this.scroll = Math.min(this.scroll, maxScroll);
             if (tracks.isEmpty()) {
                 context.text(this.font, Component.translatable("screen.explainstone.list.empty"),
-                        this.left + 8, this.listTop + 2, 0xA0A0A0);
+                        this.left + 8, this.listTop + 2, 0xFFA0A0A0);
             }
             for (int row = 0; row < this.listRows; row++) {
                 int index = this.scroll + row;
@@ -472,11 +469,11 @@ public class SpeakerScreen extends Screen {
                 if (track.isFile() && !AudioSources.hasLocal(track)) {
                     name = name + "  " + Component.translatable("screen.explainstone.list.downloading").getString();
                 }
-                context.text(this.font, name, this.left + 4, y, 0xFFFFFF);
+                context.text(this.font, name, this.left + 4, y, 0xFFFFFFFF);
                 String length = formatTime(AudioSources.durationSeconds(track));
                 if (length != null) {
                     context.text(this.font, length,
-                            this.left + this.panelW - 4 - this.font.width(length), y, 0xB0C8FF);
+                            this.left + this.panelW - 4 - this.font.width(length), y, 0xFFB0C8FF);
                 }
             }
             float[] progress = be.progress();
@@ -488,16 +485,16 @@ public class SpeakerScreen extends Screen {
                 context.fill(this.left, barTop, this.left + filled, barBottom, 0xC06BCB77);
                 context.centeredText(this.font,
                         timeOrZero((int) progress[0]) + " / " + timeOrZero((int) progress[1]),
-                        this.width / 2, barTop - 10, 0xFFFFFF);
+                        this.width / 2, barTop - 10, 0xFFFFFFFF);
             } else if (this.hintY >= this.listTop + ROW_H) {
                 context.text(this.font,
-                        Component.translatable("screen.explainstone.list.hint", tracks.size()), this.left, this.hintY, 0x909090);
+                        Component.translatable("screen.explainstone.list.hint", tracks.size()), this.left, this.hintY, 0xFF909090);
             }
         }
 
         if (transmitter || receive) {
             context.text(this.font, Component.translatable("screen.explainstone.label.frequency"),
-                    this.left + 6, this.channelY + 5, 0xFFFFFF);
+                    this.left + 6, this.channelY + 5, 0xFFFFFFFF);
         }
 
         this.refreshLabels();
