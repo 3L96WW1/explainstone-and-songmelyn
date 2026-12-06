@@ -47,17 +47,6 @@ public final class FabricNetwork implements Network {
                     SpeakerPayloads.CancelAudio payload = SpeakerPayloads.CancelAudio.read(buffer);
                     server.execute(() -> SpeakerNetworking.handleCancel(player, payload));
                 });
-        ServerPlayNetworking.registerGlobalReceiver(SpeakerPayloads.Channel.TRUMPET_IMPORT_QUERY.id(),
-                (server, player, handler, buffer, sender) -> {
-                    var payload = com.ginka.explainstone.trumpet.TrumpetPayloads.ImportQuery.read(buffer);
-                    server.execute(() -> com.ginka.explainstone.trumpet.TrumpetNetworking.handleImportQuery(player, payload));
-                });
-        ServerPlayNetworking.registerGlobalReceiver(SpeakerPayloads.Channel.TRUMPET_PLAY.id(),
-                (server, player, handler, buffer, sender) -> {
-                    var payload = com.ginka.explainstone.trumpet.TrumpetPayloads.Play.read(buffer);
-                    server.execute(() -> com.ginka.explainstone.trumpet.TrumpetNetworking.handleAction(player,
-                            new com.ginka.explainstone.trumpet.TrumpetPayloads.Action(payload.slot(), 2, payload.index())));
-                });
         ServerPlayNetworking.registerGlobalReceiver(SpeakerPayloads.Channel.RESYNC.id(),
                 (server, player, handler, buffer, sender) -> {
                     SpeakerPayloads.Resync.read(buffer);

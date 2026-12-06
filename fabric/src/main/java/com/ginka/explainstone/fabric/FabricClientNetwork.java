@@ -30,11 +30,6 @@ public final class FabricClientNetwork implements Network {
                     SpeakerPayloads.ImportReply payload = SpeakerPayloads.ImportReply.read(buffer);
                     client.execute(() -> SpeakerAudioCache.onImportReply(payload));
                 });
-        ClientPlayNetworking.registerGlobalReceiver(SpeakerPayloads.Channel.VOICE_SPEAKING.id(),
-                (client, handler, buffer, sender) -> {
-                    var payload = com.ginka.explainstone.voice.VoicePayloads.Speaking.read(buffer);
-                    client.execute(() -> com.ginka.explainstone.voice.VoiceManager.onSpeaking(payload));
-                });
         ClientPlayNetworking.registerGlobalReceiver(SpeakerPayloads.Channel.BROADCAST.id(),
                 (client, handler, buffer, sender) -> {
                     SpeakerPayloads.Broadcast payload = SpeakerPayloads.Broadcast.read(buffer);
