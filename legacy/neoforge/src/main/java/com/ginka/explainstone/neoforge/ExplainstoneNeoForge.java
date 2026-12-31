@@ -27,6 +27,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
@@ -79,6 +81,24 @@ public final class ExplainstoneNeoForge {
         @SubscribeEvent
         public static void onServerStarted(ServerStartedEvent event) {
             ServerAudioStore.migrateLegacy(event.getServer());
+        }
+
+        /** 服务器关停时通知在线玩家停止广播并清空所有服务端静态状态。 */
+        @SubscribeEvent
+        public static void onServerStopping(ServerStoppingEvent event) {
+            BroadcastRegistry.stopAll(event.getServer());
+            SpeakerNetworking.reset();
+            TrumpetNetworking.reset();
+            VoiceNetworking.reset();
+        }
+
+        /** 服务器完全停止后兜底重置，防止单人切换存档残留旧世界状态。 */
+        @SubscribeEvent
+        public static void onServerStopped(ServerStoppedEvent event) {
+            BroadcastRegistry.reset();
+            SpeakerNetworking.reset();
+            TrumpetNetworking.reset();
+            VoiceNetworking.reset();
         }
 
         /** 每 tick 按预算推进下发队列，避免整首歌压在同一 tick 里。 */

@@ -13,6 +13,7 @@ import com.ginka.explainstone.BroadcastTransmitterBlock;
 import com.ginka.explainstone.Explainstone;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
@@ -140,16 +141,35 @@ public final class BroadcastRegistry {
     }
 
     public static void stopAll(ServerLevel level) {
-        Map<BlockPos, Entry> map = ACTIVE.get(level.dimension());
+        Map<BlockPos, Entry> map = ACTIVE.remove(level.dimension());
         if (map == null) {
             return;
         }
         for (ServerPlayer player : level.players()) {
+            if (player.hasDisconnected()) {
+                continue;
+            }
             for (Entry entry : map.values()) {
                 send(player, entry.channel(), null, level);
             }
         }
-        map.clear();
+        SENT.clear();
+    }
+
+    /** 服务器关停时通知所有维度中的在线玩家停播，并清空全部广播状态。 */
+    public static void stopAll(MinecraftServer server) {
+        try {
+            for (ServerLevel level : server.getAllLevels()) {
+                stopAll(level);
+            }
+        } finally {
+            reset();
+        }
+    }
+
+    /** 清空所有广播静态状态（服务器关停完成后调用，避免单人切换存档残留旧世界记录）。 */
+    public static void reset() {
+        ACTIVE.clear();
         SENT.clear();
     }
 
@@ -159,7 +179,7 @@ public final class BroadcastRegistry {
     }
 
     /** 服务端每 tick 推进广播：当前曲目播完就按播放模式换下一首。喵 */
-    public static void tick(net.minecraft.server.MinecraftServer server) {
+    public static void tick(MinecraftServer server) {
         for (Map.Entry<ResourceKey<Level>, Map<BlockPos, Entry>> dimension : ACTIVE.entrySet()) {
             ServerLevel level = server.getLevel(dimension.getKey());
             if (level == null) {
@@ -223,7 +243,13 @@ public final class BroadcastRegistry {
         if (entry == null) {
             Explainstone.network().sendToPlayer(player,
                     new SpeakerPayloads.Broadcast(channel, 0, 0, false, "", 0L, 0));
-            SENT.computeIfAbsent(player.getUUID(), k -> new HashMap<>()).remove(channel);
+            Map<Integer, Integer> sent = SENT.get(player.getUUID());
+            if (sent != null) {
+                sent.remove(channel);
+                if (sent.isEmpty()) {
+                    SENT.remove(player.getUUID());
+                }
+            }
             return;
         }
         Map<Integer, Integer> sent = SENT.computeIfAbsent(player.getUUID(), k -> new HashMap<>());

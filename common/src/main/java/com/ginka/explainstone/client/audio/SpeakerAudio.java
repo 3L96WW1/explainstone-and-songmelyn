@@ -151,6 +151,7 @@ public final class SpeakerAudio {
             stopAll();
             BROADCASTS.clear();
             LOCAL_START.clear();
+            REQUESTED.clear();
             speakers = List.of();
             return;
         }

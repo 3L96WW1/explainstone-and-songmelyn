@@ -101,6 +101,18 @@ public final class FabricNetwork implements Network {
             VoiceNetworking.tick(server);
         });
         ServerLifecycleEvents.SERVER_STARTED.register(server -> ServerAudioStore.migrateLegacy(server));
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            BroadcastRegistry.stopAll(server);
+            SpeakerNetworking.reset();
+            TrumpetNetworking.reset();
+            VoiceNetworking.reset();
+        });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            BroadcastRegistry.reset();
+            SpeakerNetworking.reset();
+            TrumpetNetworking.reset();
+            VoiceNetworking.reset();
+        });
     }
 
     @Override
