@@ -212,6 +212,12 @@ public final class SpeakerNetworking {
         TransferManager.tick(server);
     }
 
+    /** 服务器关停时清空未完成的上传和音频下发状态。 */
+    public static void reset() {
+        UPLOADS.clear();
+        TransferManager.reset();
+    }
+
     /** 一个进行中的上传：按分片下标存，天然支持乱序到达与断点续传。 */
     private static final class Upload {
         private final Map<Integer, byte[]> parts = new HashMap<>();

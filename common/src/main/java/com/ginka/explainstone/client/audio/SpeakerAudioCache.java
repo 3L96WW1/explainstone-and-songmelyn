@@ -93,7 +93,7 @@ public final class SpeakerAudioCache {
     /** 断点续传用：已经连续收到多少个分片。 */
     public static int receivedChunks(String sha1) {
         Pending pending = PENDING.get(sha1);
-        return pending == null ? 0 : pending.received;
+        return pending == null ? 0 : pending.contiguousPrefix();
     }
 
     public static void onImportReply(SpeakerPayloads.ImportReply payload) {
@@ -244,6 +244,14 @@ public final class SpeakerAudioCache {
             }
             this.received++;
             this.size += data.length;
+        }
+
+        private int contiguousPrefix() {
+            int i = 0;
+            while (this.parts.containsKey(i)) {
+                i++;
+            }
+            return i;
         }
 
         private boolean isComplete() {

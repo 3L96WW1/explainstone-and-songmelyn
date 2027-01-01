@@ -176,6 +176,11 @@ public final class TrumpetNetworking {
         UPLOADS.keySet().removeIf(key -> key.startsWith(prefix));
     }
 
+    /** 服务器关停时清空所有未完成的上传。 */
+    public static void reset() {
+        UPLOADS.clear();
+    }
+
     private static java.util.List<Track> append(java.util.List<Track> tracks, Track track) {
         java.util.List<Track> out = new java.util.ArrayList<>(tracks);
         out.add(track);

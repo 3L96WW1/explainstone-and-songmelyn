@@ -73,24 +73,32 @@ public final class TransferManager {
         if (!ServerAudioStore.has(sha1)) {
             return;
         }
-        Deque<Transfer> queue = QUEUES.computeIfAbsent(player.getUUID(), k -> new ArrayDeque<>());
+        Deque<Transfer> existingQueue = QUEUES.get(player.getUUID());
         // 已经在传这个文件就别重复入队，只调整起点
-        for (Transfer existing : queue) {
-            if (existing.sha1.equals(sha1)) {
-                return;
+        if (existingQueue != null) {
+            for (Transfer existing : existingQueue) {
+                if (existing.sha1.equals(sha1)) {
+                    existing.next = clampStart(existing.total, fromChunk);
+                    return;
+                }
             }
         }
         byte[] data = content(sha1);
-        if (data == null) {
+        if (data == null || data.length == 0) {
             return;
         }
         int total = (data.length + SpeakerPayloads.CHUNK_SIZE - 1) / SpeakerPayloads.CHUNK_SIZE;
-        int start = Math.max(0, Math.min(total - 1, fromChunk));
+        int start = clampStart(total, fromChunk);
         ServerAudioStore.touch(sha1);
         // 先把总大小和时长告诉客户端，让它能立刻显示进度并分配缓冲
         Explainstone.network().sendToPlayer(player,
                 new SpeakerPayloads.AudioMeta(sha1, total, data.length, ServerAudioStore.seconds(sha1)));
-        queue.addLast(new Transfer(sha1, total, start));
+        QUEUES.computeIfAbsent(player.getUUID(), k -> new ArrayDeque<>())
+                .addLast(new Transfer(sha1, total, start));
+    }
+
+    private static int clampStart(int total, int fromChunk) {
+        return Math.max(0, Math.min(total - 1, fromChunk));
     }
 
     /** 客户端不再需要这个文件（停播、切歌、关界面）。 */
